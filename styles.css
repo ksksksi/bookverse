@@ -157,3 +157,13 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden}
 .shelf-zone.bay-0{left:24%;width:17%}.shelf-zone.bay-1{left:50%;width:27%}.shelf-zone.bay-2{left:76%;width:17%}
 .shelf-guides.active{pointer-events:auto}
 .shelf-guides.active .shelf-zone{pointer-events:auto;border:1px dashed rgba(255,215,232,.95);background:rgba(116,28,62,.32);color:#fff0f6;display:flex;align-items:center;justify-content:center;text-shadow:0 1px 5px #000;font:12px 'Cormorant Garamond';box-shadow:inset 0 0 14px rgba(175,76,112,.25)}
+
+
+/* Bookverse automatic shelf placement: stable, non-draggable objects */
+.books-row{pointer-events:none!important}
+.book{pointer-events:auto!important;touch-action:manipulation!important;user-select:none;-webkit-user-select:none;cursor:pointer}
+.book.dragging{transform:translate(-50%,-100%)!important}
+.book--spine{height:44px!important;width:17px!important;min-width:17px!important;max-width:17px!important}
+.book--cover{height:54px!important;width:38px!important;min-width:38px!important;max-width:38px!important}
+.book--stack{height:18px!important;width:42px!important;min-width:42px!important;max-width:42px!important}
+.shelf-guides{display:none!important;pointer-events:none!important}
