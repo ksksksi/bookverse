@@ -1,9 +1,10 @@
 const shelves={reading:"Читаю",want:"Хочу прочитать",read:"Прочитано",dropped:"Заброшено"};
 const shelfKeys=Object.keys(shelves);
 const palettes=["#4b1428","#25313d","#55212b","#30233f","#713044","#263d3c","#4a3027","#3d1830","#25283d","#603b32"];
-const shelfLevels=[31.5,43.8,56.1,68.4,80.7];
-const shelfSlots=[12,17,22,27,38,43,48,53,70,75,80,85];
+const shelfLevels=[39.5,52.3,65.1,77.9,90.7];
+const shelfSlots=[14,20,26,30,39,45,51,57,63,70,76,82,88];
 const slotsPerShelf=shelfSlots.length;
+const baySlots=[[0,1,2,3],[4,5,6,7,8],[9,10,11,12]];
 let activeShelf="reading";
 let selectedShelfIndex=0;
 let books=JSON.parse(localStorage.getItem("bookverse-books")||"[]");
@@ -22,11 +23,12 @@ function resolvePosition(item){
  return positionFor(item.position?.shelfIndex??0,item.position?.slot??0);
 }
 function defaultPosition(index){return findFreePosition(activeShelf) || positionFor(0,0)}
-function findFreePosition(status,shelfIndex=null,excludeId=null){
+function findFreePosition(status,shelfIndex=null,excludeId=null,bayIndex=null){
  const levels=shelfIndex===null?[0,1,2,3,4]:[shelfIndex];
  for(const level of levels){
+  const allowed=bayIndex===null?Array.from({length:slotsPerShelf},(_,i)=>i):baySlots[bayIndex];
   const used=new Set(books.filter(b=>b.status===status&&b.id!==excludeId&&b.position?.shelfIndex===level).map(b=>b.position?.slot));
-  for(let slot=0;slot<slotsPerShelf;slot++)if(!used.has(slot))return positionFor(level,slot);
+  for(const slot of allowed)if(!used.has(slot))return positionFor(level,slot);
  }
  return null;
 }
@@ -120,9 +122,9 @@ document.getElementById("closeDialog").addEventListener("click",()=>dialog.close
 document.getElementById("closeDetail").addEventListener("click",()=>detailDialog.close());
 document.getElementById("addDecoration").addEventListener("click",addDecoration);
 document.getElementById("addBook").addEventListener("click",()=>{document.getElementById("shelfGuides").classList.add("active");notify("Выбери подсвеченную полку")});
-document.querySelectorAll(".shelf-zone").forEach(el=>el.addEventListener("click",()=>{selectedShelfIndex=Number(el.dataset.shelf);document.getElementById("shelfGuides").classList.remove("active");document.getElementById("bookStatus").value=activeShelf;openDialog()}));
+document.querySelectorAll(".shelf-zone").forEach(el=>el.addEventListener("click",()=>{selectedShelfIndex=Number(el.dataset.shelf);window.selectedBayIndex=Number(el.dataset.bay);document.getElementById("shelfGuides").classList.remove("active");document.getElementById("bookStatus").value=activeShelf;openDialog()}));
 const fileInput=document.getElementById("bookFile");fileInput.addEventListener("change",()=>{const f=fileInput.files[0];document.getElementById("fileNote").textContent=f?f.name+" · "+(f.size/1024/1024).toFixed(1)+" МБ":"Файл сохранится в этом браузере на твоём устройстве."});
-form.addEventListener("submit",async e=>{e.preventDefault();const title=document.getElementById("bookName").value.trim();if(!title)return;const status=document.getElementById("bookStatus").value,file=fileInput.files[0],id=String(Date.now())+Math.random();const position=findFreePosition(status,selectedShelfIndex);if(!position){notify("На выбранной полке нет свободного места. Выбери другую.");return}const book={id,title,author:document.getElementById("bookAuthor").value.trim(),status,position,color:palettes[books.length%palettes.length],height:56+(books.length*7)%17,width:14+(books.length*3)%7,fileName:file?.name||"",fileType:file?.type||""};if(file){try{await storeFile(id,file)}catch{notify("Не удалось сохранить файл. Проверь свободное место в браузере.");return}}books.push(book);activeShelf=status;save();render();form.reset();document.getElementById("fileNote").textContent="Файл сохранится в этом браузере на твоём устройстве.";dialog.close();notify(file?"Книга и файл добавлены":"Книга добавлена на полку")});
+form.addEventListener("submit",async e=>{e.preventDefault();const title=document.getElementById("bookName").value.trim();if(!title)return;const status=document.getElementById("bookStatus").value,file=fileInput.files[0],id=String(Date.now())+Math.random();const position=findFreePosition(status,selectedShelfIndex,null,window.selectedBayIndex??null);if(!position){notify("На выбранной полке нет свободного места. Выбери другую.");return}const book={id,title,author:document.getElementById("bookAuthor").value.trim(),status,position,color:palettes[books.length%palettes.length],height:56+(books.length*7)%17,width:14+(books.length*3)%7,fileName:file?.name||"",fileType:file?.type||""};if(file){try{await storeFile(id,file)}catch{notify("Не удалось сохранить файл. Проверь свободное место в браузере.");return}}books.push(book);activeShelf=status;save();render();window.selectedBayIndex=null;form.reset();document.getElementById("fileNote").textContent="Файл сохранится в этом браузере на твоём устройстве.";dialog.close();notify(file?"Книга и файл добавлены":"Книга добавлена на полку")});
 document.getElementById("bookStatus").value=activeShelf;
 // Empty shelf taps do nothing; use the explicit Add Book control.
 let touchX=0;scene.addEventListener("touchstart",e=>{if(e.target.closest(".book"))return;touchX=e.changedTouches[0].screenX},{passive:true});scene.addEventListener("touchend",e=>{if(e.target.closest(".book"))return;const d=e.changedTouches[0].screenX-touchX;if(Math.abs(d)<65)return;const i=shelfKeys.indexOf(activeShelf);activeShelf=shelfKeys[(i+(d<0?1:3))%4];render()},{passive:true});
