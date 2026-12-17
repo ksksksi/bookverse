@@ -16,6 +16,10 @@ async function storeFile(id,file){const db=await openDB();return new Promise((re
 async function getFile(id){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction("books");const q=tx.objectStore("books").get(id);q.onsuccess=()=>{db.close();resolve(q.result||null)};q.onerror=()=>{db.close();reject(q.error)}})}
 async function deleteFile(id){try{const db=await openDB();await new Promise((resolve,reject)=>{const tx=db.transaction("books","readwrite");tx.objectStore("books").delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close()}catch{}}
 function positionFor(shelfIndex,slot){return{x:shelfSlots[slot],y:shelfLevels[shelfIndex],shelfIndex,slot}}
+function resolvePosition(item){
+ if(item.anchorId){const anchor=books.find(b=>b.id===item.anchorId)||decorations.find(d=>d.id===item.anchorId);if(anchor?.position){const p=anchor.position;const dx=item.relation==="left"?-4:item.relation==="right"?4:0;return{x:Math.max(4,Math.min(96,p.x+dx)),y:p.y,shelfIndex:p.shelfIndex,slot:p.slot}}}
+ return positionFor(item.position?.shelfIndex??0,item.position?.slot??0);
+}
 function defaultPosition(index){return findFreePosition(activeShelf) || positionFor(0,0)}
 function findFreePosition(status,shelfIndex=null,excludeId=null){
  const levels=shelfIndex===null?[0,1,2,3,4,5,6,7]:[shelfIndex];
@@ -29,7 +33,7 @@ function makeBook(book,index){
  const el=document.createElement("button");el.type="button";el.className="book";el.dataset.id=book.id;
  let pos=book.position;
  if(!pos||!Number.isInteger(pos.shelfIndex)||pos.shelfIndex<0||pos.shelfIndex>=shelfLevels.length||!Number.isInteger(pos.slot)||pos.slot<0||pos.slot>=slotsPerShelf){pos=findFreePosition(book.status)||positionFor(0,0);book.position=pos;save()}else{pos=positionFor(pos.shelfIndex,pos.slot);book.position=pos;}
- el.style.left=pos.x+"%";el.style.top=pos.y+"%";el.classList.add("book--"+(book.displayMode||"spine"));
+ el.style.left=pos.x+"%";el.style.top=pos.y+"%";el.style.zIndex=String(10+(book.stackIndex||0));el.classList.add("book--"+(book.displayMode||"spine"));if(book.displayMode==="stack")el.style.transform="translate(-50%,-100%) translateY(-"+((book.stackIndex||0)*8)+"px)";
  const h=38,w=11;
  el.style.setProperty("--height",h+"px");el.style.setProperty("--book-color",book.color||palettes[index%palettes.length]);el.style.width=w+"px";
  el.innerHTML='<span class="book-title"></span><span class="book-author"></span><span class="book-mark">✧</span>';
@@ -44,14 +48,19 @@ function render(){
  decorations.filter(d=>d.status===activeShelf).forEach((d,i)=>row.appendChild(makeDecoration(d,i)));
 }
 function makeDecoration(item,index){
- const el=document.createElement("button");el.type="button";el.className="decoration";el.style.left=item.x+"%";el.style.top=item.y+"%";el.textContent=item.symbol;el.title=item.label;
+ const el=document.createElement("button");el.type="button";el.className="decoration";const p=resolvePosition(item);el.style.left=p.x+"%";el.style.top=p.y+"%";el.textContent=item.symbol;el.title=item.label;
  el.addEventListener("click",()=>{const actions=document.getElementById("detailActions");actions.innerHTML="";document.getElementById("detailTitle").textContent=item.label;document.getElementById("detailAuthor").textContent="Украшение библиотеки";document.getElementById("detailFile").textContent="Можно убрать предмет с этой полки.";const btn=document.createElement("button");btn.className="detail-action quiet";btn.textContent="Убрать украшение";btn.onclick=()=>{const i=decorations.findIndex(x=>x.id===item.id);if(i>=0)decorations.splice(i,1);localStorage.setItem("bookverse-decorations",JSON.stringify(decorations));detailDialog.close();render()};actions.appendChild(btn);detailDialog.showModal()});
  return el;
+}
+function showDecorationAnchors(symbol,label,candidates){
+ const actions=document.getElementById("detailActions");actions.innerHTML="";
+ const heading=document.createElement("p");heading.className="remove-question";heading.textContent="Рядом с какой книгой поставить "+label.toLowerCase()+"?";actions.appendChild(heading);
+ candidates.forEach(target=>{const btn=document.createElement("button");btn.className="detail-action";btn.textContent=target.title;btn.onclick=()=>{const item={id:String(Date.now())+Math.random(),status:activeShelf,anchorId:target.id,relation:"right",position:{...target.position},symbol,label};decorations.push(item);localStorage.setItem("bookverse-decorations",JSON.stringify(decorations));detailDialog.close();render();notify(label+" поставлена рядом с книгой")};actions.appendChild(btn)});
 }
 function addDecoration(){
  const choices=[["🌹","Роза"],["🕯️","Свеча"],["🗿","Статуэтка"],["⌛","Песочные часы"],["🦋","Бабочка"],["🔮","Хрустальный шар"],["📜","Свиток"],["🗝️","Ключ"]];
  const actions=document.getElementById("detailActions");actions.innerHTML="";document.getElementById("detailTitle").textContent="Украшения для полки";document.getElementById("detailAuthor").textContent="Выбери предмет для своей библиотеки";document.getElementById("detailFile").textContent="";
- choices.forEach(([symbol,label])=>{const btn=document.createElement("button");btn.className="detail-action";btn.textContent=symbol+"  "+label;btn.onclick=()=>{const occupied=decorations.filter(d=>d.status===activeShelf).length;const pos=positionFor(5,Math.min(slotsPerShelf-1,occupied));decorations.push({id:String(Date.now())+Math.random(),status:activeShelf,x:pos.x,y:pos.y,shelfIndex:5,slot:pos.slot,symbol,label});localStorage.setItem("bookverse-decorations",JSON.stringify(decorations));detailDialog.close();render();notify(label+" добавлена на полку")};actions.appendChild(btn)});
+ choices.forEach(([symbol,label])=>{const btn=document.createElement("button");btn.className="detail-action";btn.textContent=symbol+"  "+label;btn.onclick=()=>{const candidates=books.filter(b=>b.status===activeShelf);if(!candidates.length){notify("Сначала добавь книгу на полку, рядом с ней разместим украшение");return}showDecorationAnchors(symbol,label,candidates)};actions.appendChild(btn)});
  detailDialog.showModal();
 }
 async function openBookDetails(id){
@@ -68,11 +77,20 @@ async function openBookDetails(id){
  document.getElementById("collectionPicker").hidden=true;
  detailDialog.showModal();
 }
+function chooseAnchor(book,relation){
+ const actions=document.getElementById("detailActions");actions.innerHTML="";
+ const heading=document.createElement("p");heading.className="remove-question";heading.textContent=relation==="stack"?"На какую книгу положить эту книгу?":"Рядом с какой книгой разместить?";actions.appendChild(heading);
+ const candidates=books.filter(b=>b.id!==book.id&&b.status===book.status);
+ candidates.forEach(target=>{const btn=document.createElement("button");btn.type="button";btn.className="detail-action";btn.textContent=target.title;btn.onclick=()=>{if(relation==="stack"){book.position={...target.position};book.displayMode="stack";book.stackIndex=1+Math.max(0,...books.filter(x=>x.position?.shelfIndex===target.position?.shelfIndex&&x.position?.slot===target.position?.slot).map(x=>x.stackIndex||0))}else{const slot=target.position.slot+(relation==="left"?-1:1);if(slot<0||slot>=slotsPerShelf){notify("Рядом с этой книгой нет свободного места");return}const occupied=books.some(x=>x.id!==book.id&&x.status===book.status&&x.position?.shelfIndex===target.position.shelfIndex&&x.position?.slot===slot);if(occupied){notify("Это место уже занято");return}book.position=positionFor(target.position.shelfIndex,slot);book.anchorId=target.id;book.relation=relation}save();render();notify("Книга размещена");openBookDetails(book.id)};actions.appendChild(btn)});
+ const back=document.createElement("button");back.className="detail-action quiet";back.textContent="Назад";back.onclick=()=>showPlacementPicker(book);actions.appendChild(back);
+}
 function showPlacementPicker(book){
  const actions=document.getElementById("detailActions");actions.innerHTML="";
  const heading=document.createElement("p");heading.className="remove-question";heading.textContent="Выбери вид книги";actions.appendChild(heading);
  [["spine","Корешком"],["stack","Лёжа"],["cover","Обложкой"]].forEach(([mode,label])=>{const btn=document.createElement("button");btn.type="button";btn.className="detail-action"+((book.displayMode||"spine")===mode?" selected":"");btn.textContent=label;btn.onclick=()=>{book.displayMode=mode;save();render();notify("Вид книги изменён");openBookDetails(book.id)};actions.appendChild(btn)});
- const shelfTitle=document.createElement("p");shelfTitle.className="remove-question";shelfTitle.textContent="Выбери конкретную полку";actions.appendChild(shelfTitle);
+ const shelfTitle=document.createElement("p");shelfTitle.className="remove-question";shelfTitle.textContent="Размещение относительно другой книги";actions.appendChild(shelfTitle);
+ [["left","Слева от книги"],["right","Справа от книги"],["stack","Положить на книгу"]].forEach(([relation,label])=>{const btn=document.createElement("button");btn.type="button";btn.className="detail-action";btn.textContent=label;btn.onclick=()=>chooseAnchor(book,relation);actions.appendChild(btn)});
+ const shelfHeading=document.createElement("p");shelfHeading.className="remove-question";shelfHeading.textContent="Или выбрать свободную полку";actions.appendChild(shelfHeading);
  shelfLevels.forEach((level,i)=>{const btn=document.createElement("button");btn.type="button";btn.className="detail-action";btn.textContent="Полка "+(i+1);btn.onclick=()=>{const p=findFreePosition(book.status,i,book.id);if(!p){notify("На этой полке уже нет свободного места");return}book.position=p;save();render();notify("Книга аккуратно поставлена на полку "+(i+1));openBookDetails(book.id)};actions.appendChild(btn)});
  const back=document.createElement("button");back.type="button";back.className="detail-action quiet";back.textContent="Назад";back.onclick=()=>openBookDetails(book.id);actions.appendChild(back);
 }
@@ -95,7 +113,7 @@ document.getElementById("closeDialog").addEventListener("click",()=>dialog.close
 document.getElementById("closeDetail").addEventListener("click",()=>detailDialog.close());
 document.getElementById("addDecoration").addEventListener("click",addDecoration);
 const fileInput=document.getElementById("bookFile");fileInput.addEventListener("change",()=>{const f=fileInput.files[0];document.getElementById("fileNote").textContent=f?f.name+" · "+(f.size/1024/1024).toFixed(1)+" МБ":"Файл сохранится в этом браузере на твоём устройстве."});
-form.addEventListener("submit",async e=>{e.preventDefault();const title=document.getElementById("bookName").value.trim();if(!title)return;const status=document.getElementById("bookStatus").value,file=fileInput.files[0],id=String(Date.now())+Math.random();const book={id,title,author:document.getElementById("bookAuthor").value.trim(),status,position:findFreePosition(status),color:palettes[books.length%palettes.length],height:56+(books.length*7)%17,width:14+(books.length*3)%7,fileName:file?.name||"",fileType:file?.type||""};if(file){try{await storeFile(id,file)}catch{notify("Не удалось сохранить файл. Проверь свободное место в браузере.");return}}books.push(book);activeShelf=status;save();render();form.reset();document.getElementById("fileNote").textContent="Файл сохранится в этом браузере на твоём устройстве.";dialog.close();notify(file?"Книга и файл добавлены":"Книга добавлена на полку")});
+form.addEventListener("submit",async e=>{e.preventDefault();const title=document.getElementById("bookName").value.trim();if(!title)return;const status=document.getElementById("bookStatus").value,file=fileInput.files[0],id=String(Date.now())+Math.random();const position=findFreePosition(status);if(!position){notify("В этой подборке закончились свободные места. Переставь книги или выбери другой раздел.");return}const book={id,title,author:document.getElementById("bookAuthor").value.trim(),status,position,color:palettes[books.length%palettes.length],height:56+(books.length*7)%17,width:14+(books.length*3)%7,fileName:file?.name||"",fileType:file?.type||""};if(file){try{await storeFile(id,file)}catch{notify("Не удалось сохранить файл. Проверь свободное место в браузере.");return}}books.push(book);activeShelf=status;save();render();form.reset();document.getElementById("fileNote").textContent="Файл сохранится в этом браузере на твоём устройстве.";dialog.close();notify(file?"Книга и файл добавлены":"Книга добавлена на полку")});
 document.getElementById("bookStatus").value=activeShelf;
 scene.addEventListener("click",e=>{if(e.target.closest(".book")||pendingMove)return;document.getElementById("bookStatus").value=activeShelf;openDialog()});
 let touchX=0;scene.addEventListener("touchstart",e=>{if(e.target.closest(".book"))return;touchX=e.changedTouches[0].screenX},{passive:true});scene.addEventListener("touchend",e=>{if(e.target.closest(".book"))return;const d=e.changedTouches[0].screenX-touchX;if(Math.abs(d)<65)return;const i=shelfKeys.indexOf(activeShelf);activeShelf=shelfKeys[(i+(d<0?1:3))%4];render()},{passive:true});
