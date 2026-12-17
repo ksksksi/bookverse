@@ -214,3 +214,19 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden}
 .shelf-zone.bay-0{left:34%;width:19%}
 .shelf-zone.bay-1{left:58%;width:24%}
 .shelf-zone.bay-2{left:84.5%;width:19%}
+
+
+/* Bookverse shelf-safe placement: keep every book inside the marked shelf bays */
+.book{
+  height:46px!important;
+  max-height:46px!important;
+  min-height:0!important;
+  max-width:34px!important;
+  box-sizing:border-box!important;
+  transform:translate(-50%,-100%)!important;
+  transform-origin:center bottom!important;
+  margin:0!important;
+}
+.book--spine{height:46px!important;max-height:46px!important;width:13px!important}
+.book--cover{height:46px!important;max-height:46px!important;width:28px!important}
+.book--stack{height:15px!important;max-height:15px!important;width:34px!important;transform:translate(-50%,-100%)!important}
