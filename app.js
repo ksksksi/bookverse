@@ -1,10 +1,10 @@
 const shelves={reading:"Читаю",want:"Хочу прочитать",read:"Прочитано",dropped:"Заброшено"};
 const shelfKeys=Object.keys(shelves);
 const palettes=["#4b1428","#25313d","#55212b","#30233f","#713044","#263d3c","#4a3027","#3d1830","#25283d","#603b32"];
-const shelfLevels=[30.5,42.5,54.5,66.5,78.5,90.5];
-const shelfSlots=[23,28,43,48,53,58,73,78,83];
+const shelfLevels=[32.2,43.8,55.4,67,78.6,90.2];
+const shelfSlots=[15,18.5,22,25.5,29,32.5,39,42.5,46,49.5,53,56.5,64,67.5,71,74.5,78,81.5,85];
 const slotsPerShelf=shelfSlots.length;
-const baySlots=[[0,1],[2,3,4,5],[6,7,8]];
+const baySlots=[Array.from({length:6},(_,i)=>i),Array.from({length:6},(_,i)=>i+6),Array.from({length:7},(_,i)=>i+12)];
 let activeShelf="reading";
 let selectedShelfIndex=0;
 let books=JSON.parse(localStorage.getItem("bookverse-books")||"[]");
@@ -49,7 +49,7 @@ function makeBook(book,index){
  let pos=book.position;
  if(!pos||!Number.isInteger(pos.shelfIndex)||pos.shelfIndex<0||!Number.isInteger(pos.slot)||pos.slot<0||pos.slot>=slotsPerShelf){pos=findFreePosition(book.status)||positionFor(0,0);book.position=pos;save()}else{pos=normalizedPosition(pos);book.position=pos;}
  el.style.left=pos.x+"%";el.style.top=pos.y+"%";el.style.bottom="auto";el.style.bottom="auto";el.style.zIndex=String(10+(book.stackIndex||0));el.classList.add("book--"+(book.displayMode||"spine"));if(book.displayMode==="stack")el.style.transform="translate(-50%,-100%) translateY(-"+((book.stackIndex||0)*8)+"px)";
- const h=book.displayMode==="cover"?54:book.displayMode==="stack"?18:44,w=book.displayMode==="cover"?38:book.displayMode==="stack"?42:17;
+ const h=book.displayMode==="cover"?58:book.displayMode==="stack"?18:58,w=book.displayMode==="cover"?36:book.displayMode==="stack"?42:16;
  el.style.setProperty("--height",h+"px");el.style.setProperty("--book-color",book.color||palettes[index%palettes.length]);el.style.width=w+"px";
  el.innerHTML='<span class="book-title"></span><span class="book-author"></span><span class="book-mark">✧</span>';
  el.querySelector(".book-title").textContent=book.title;el.setAttribute("aria-label",book.title);
