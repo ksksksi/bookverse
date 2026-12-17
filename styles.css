@@ -141,63 +141,20 @@ body{min-height:100svh;overflow:hidden}button{font:inherit}
 .decoration{z-index:18;pointer-events:auto}
 .book-title{pointer-events:none}
 
-/* Final shelf alignment calibration for the full-screen gothic hall background */
-.books-row{inset:0!important;overflow:hidden}
-.book{height:46px!important;width:18px!important;min-width:18px!important;max-width:18px!important;transform:translate(-50%,-100%)!important;transform-origin:center bottom!important;border-radius:3px 4px 1px 1px!important;touch-action:manipulation!important}
-.book-title{font-size:7px!important;max-height:78%!important}
+
+/* Unified stage coordinate system: artwork, books and hit-zones share one box */
+.app-shell{background:#080408}
+.library-stage{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;background-image:url("assets/bookverse-empty-gothic-hall.webp");background-position:center center;background-size:100% 100%;background-repeat:no-repeat}
+.books-row,.shelf-guides{position:absolute;inset:0;width:100%;height:100%}
+.books-row{z-index:6;pointer-events:none;overflow:hidden}
+.book{position:absolute;height:48px!important;width:20px!important;min-width:20px!important;max-width:20px!important;transform:translate(-50%,-100%)!important;transform-origin:center bottom!important;pointer-events:auto;touch-action:manipulation;cursor:pointer}
+.book-title{font-size:7px!important;max-height:76%!important}
+.book-author,.book-mark{display:none!important}
 .book--cover{height:48px!important;width:34px!important;min-width:34px!important;max-width:34px!important}
-.book--stack{height:14px!important;width:38px!important;min-width:38px!important;max-width:38px!important}
-.book--stack[style*="translateY"]{transform:translate(-50%,-100%)!important}
-.decoration{font-size:22px!important;z-index:25!important}
-.decor-add{bottom:calc(env(safe-area-inset-bottom) + 88px)!important;right:12px!important;z-index:40!important;pointer-events:auto!important}
-
-/* Align book feet exactly to shelf-board front edges; readable spine proportions */
-.book{height:64px!important;width:22px!important;min-width:22px!important;max-width:22px!important;transform:translate(-50%,-100%)!important;transform-origin:center bottom!important}
-.book-title{font-size:8px!important;max-height:78%!important}
-.book--cover{height:64px!important;width:46px!important;min-width:46px!important;max-width:46px!important}
-.book--stack{height:16px!important;width:42px!important;min-width:42px!important;max-width:42px!important}
-
-/* Final scale: a book fits inside one shelf compartment on iPhone */
-.book{height:38px!important;width:19px!important;min-width:19px!important;max-width:19px!important;transform:translate(-50%,-100%)!important;transform-origin:center bottom!important}
-.book-title{font-size:6px!important;max-height:76%!important}
-.book--cover{height:38px!important;width:29px!important;min-width:29px!important;max-width:29px!important}
-.book--stack{height:10px!important;width:34px!important;min-width:34px!important;max-width:34px!important}
-.book-add{position:absolute;z-index:40;right:12px;bottom:calc(env(safe-area-inset-bottom) + 145px);padding:9px 14px;border:1px solid rgba(220,190,207,.72);border-radius:24px;background:rgba(22,8,16,.9);color:#f4dce9;font:12px 'Cormorant Garamond';box-shadow:0 3px 14px #000}
-
-/* Five real shelf compartments mapped to the visible wooden boards */
-.shelf-guides{position:absolute;inset:0;z-index:4;pointer-events:none}
-.shelf-zone{position:absolute;left:8%;width:84%;height:8.2%;transform:translateY(-100%);border:1px dashed transparent;border-radius:4px;background:transparent;color:transparent;pointer-events:none}
-.shelf-zone:nth-child(1){top:36.8%}.shelf-zone:nth-child(2){top:49.7%}.shelf-zone:nth-child(3){top:62.4%}.shelf-zone:nth-child(4){top:75.1%}.shelf-zone:nth-child(5){top:87.8%}
-.shelf-guides.active{pointer-events:auto}
-.shelf-guides.active .shelf-zone{pointer-events:auto;border:1px dashed rgba(244,205,225,.85);background:rgba(118,38,70,.20);color:#fff0f6;display:flex;align-items:center;justify-content:center;text-shadow:0 1px 5px #000;font:12px 'Cormorant Garamond';box-shadow:inset 0 0 18px rgba(175,76,112,.18),0 0 8px rgba(214,157,184,.18)}
-.book{height:34px!important;width:18px!important;min-width:18px!important;max-width:18px!important;transform:translate(-50%,-100%)!important;transform-origin:center bottom!important}
-.book-title{font-size:6px!important}
-.book--cover{height:34px!important;width:27px!important;min-width:27px!important;max-width:27px!important}
-.book--stack{height:10px!important;width:32px!important;min-width:32px!important;max-width:32px!important}
-
-/* Actual usable shelf bands: bounded to the three open bays, never across columns */
-.shelf-guides{position:absolute;inset:0;z-index:12;pointer-events:none}
-.shelf-zone{position:absolute;transform:translateY(-100%);height:7.5%;width:18%;border:1px dashed transparent;border-radius:4px;background:transparent;color:transparent;pointer-events:none}
-.shelf-zone:nth-child(1){top:31.5%;left:7%}
-.shelf-zone:nth-child(2){top:43.8%;left:7%}
-.shelf-zone:nth-child(3){top:56.1%;left:7%}
-.shelf-zone:nth-child(4){top:68.4%;left:7%}
-.shelf-zone:nth-child(5){top:80.7%;left:7%}
+.book--stack{height:13px!important;width:36px!important;min-width:36px!important;max-width:36px!important}
+.shelf-guides{z-index:12;pointer-events:none}
+.shelf-zone{position:absolute;transform:translate(-50%,-100%);height:10.8%;border:1px dashed transparent;border-radius:5px;background:transparent;color:transparent;pointer-events:none}
+.shelf-zone[data-shelf="0"]{top:30.5%}.shelf-zone[data-shelf="1"]{top:42.5%}.shelf-zone[data-shelf="2"]{top:54.5%}.shelf-zone[data-shelf="3"]{top:66.5%}.shelf-zone[data-shelf="4"]{top:78.5%}.shelf-zone[data-shelf="5"]{top:90.5%}
+.shelf-zone.bay-0{left:25.5%;width:13%}.shelf-zone.bay-1{left:51%;width:26%}.shelf-zone.bay-2{left:78%;width:13%}
 .shelf-guides.active{pointer-events:auto}
 .shelf-guides.active .shelf-zone{pointer-events:auto;border:1px dashed rgba(255,215,232,.95);background:rgba(116,28,62,.32);color:#fff0f6;display:flex;align-items:center;justify-content:center;text-shadow:0 1px 5px #000;font:12px 'Cormorant Garamond';box-shadow:inset 0 0 14px rgba(175,76,112,.25)}
-.book{height:30px!important;width:16px!important;min-width:16px!important;max-width:16px!important;transform:translate(-50%,-100%)!important;transform-origin:center bottom!important}
-.book-title{font-size:5px!important}
-.book--cover{height:30px!important;width:24px!important;min-width:24px!important;max-width:24px!important}
-.book--stack{height:9px!important;width:29px!important;min-width:29px!important;max-width:29px!important}
-
-/* Align placement with actual shelf boards and the three separate bays */
-.shelf-guides{position:absolute;inset:0;z-index:12;pointer-events:none}
-.shelf-zone{position:absolute;transform:translateY(-100%);height:11%;border:1px dashed transparent;border-radius:4px;background:transparent;color:transparent;pointer-events:none}
-.shelf-zone[data-shelf="0"]{top:39.5%}.shelf-zone[data-shelf="1"]{top:52.3%}.shelf-zone[data-shelf="2"]{top:65.1%}.shelf-zone[data-shelf="3"]{top:77.9%}.shelf-zone[data-shelf="4"]{top:90.7%}
-.shelf-zone.bay-0{left:8%;width:24%}.shelf-zone.bay-1{left:35%;width:30%}.shelf-zone.bay-2{left:68%;width:24%}
-.shelf-guides.active{pointer-events:auto}
-.shelf-guides.active .shelf-zone{pointer-events:auto;border:1px dashed rgba(255,215,232,.95);background:rgba(116,28,62,.32);color:#fff0f6;display:flex;align-items:center;justify-content:center;text-shadow:0 1px 5px #000;font:12px 'Cormorant Garamond';box-shadow:inset 0 0 14px rgba(175,76,112,.25)}
-.book{height:42px!important;width:18px!important;min-width:18px!important;max-width:18px!important;transform:translate(-50%,-100%)!important;transform-origin:center bottom!important}
-.book-title{font-size:6px!important}
-.book--cover{height:42px!important;width:30px!important;min-width:30px!important;max-width:30px!important}
-.book--stack{height:12px!important;width:34px!important;min-width:34px!important;max-width:34px!important}
