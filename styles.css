@@ -156,3 +156,10 @@ body{min-height:100svh;overflow:hidden}button{font:inherit}
 .book-title{font-size:8px!important;max-height:78%!important}
 .book--cover{height:64px!important;width:46px!important;min-width:46px!important;max-width:46px!important}
 .book--stack{height:16px!important;width:42px!important;min-width:42px!important;max-width:42px!important}
+
+/* Final scale: a book fits inside one shelf compartment on iPhone */
+.book{height:38px!important;width:19px!important;min-width:19px!important;max-width:19px!important;transform:translate(-50%,-100%)!important;transform-origin:center bottom!important}
+.book-title{font-size:6px!important;max-height:76%!important}
+.book--cover{height:38px!important;width:29px!important;min-width:29px!important;max-width:29px!important}
+.book--stack{height:10px!important;width:34px!important;min-width:34px!important;max-width:34px!important}
+.book-add{position:absolute;z-index:40;right:12px;bottom:calc(env(safe-area-inset-bottom) + 145px);padding:9px 14px;border:1px solid rgba(220,190,207,.72);border-radius:24px;background:rgba(22,8,16,.9);color:#f4dce9;font:12px 'Cormorant Garamond';box-shadow:0 3px 14px #000}
