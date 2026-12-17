@@ -37,3 +37,9 @@ body{min-height:100svh;overflow:hidden}button{font:inherit}
 .primary-button{width:100%;margin-top:12px;padding:13px;border:1px solid #b9a9c2;background:linear-gradient(90deg,#67253c,#351321);color:#f5e4ef;font:11px Manrope;letter-spacing:1px;border-radius:24px}
 .toast{position:fixed;z-index:30;bottom:28px;left:50%;transform:translate(-50%,18px);background:#2c1720;border:1px solid rgba(200,196,206,.42);color:#eadbc8;padding:10px 16px;font-size:11px;opacity:0;pointer-events:none;transition:.25s;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:380px){.brand-name{font-size:24px}.book{width:clamp(19px,5.4vw,27px)}.bookcase-arch{border-width:6px}.scene-instruction{font-size:6px}}
+
+/* Approved full-scene artwork: use the uploaded illustration itself, not CSS-drawn shelves. */
+.app-shell{background:#080408 url("assets/bookverse-dark-romance.jpg") center center / 100% 100% no-repeat}
+.library-stage{background-image:url("assets/bookverse-dark-romance.jpg");background-position:center center;background-size:100% 100%;background-repeat:no-repeat}
+.bookcase,.scene-instruction,.empty-note{display:none!important}
+.books-row{z-index:5}
