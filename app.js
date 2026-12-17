@@ -1,10 +1,10 @@
 const shelves={reading:"Читаю",want:"Хочу прочитать",read:"Прочитано",dropped:"Заброшено"};
 const shelfKeys=Object.keys(shelves);
 const palettes=["#4b1428","#25313d","#55212b","#30233f","#713044","#263d3c","#4a3027","#3d1830","#25283d","#603b32"];
-const shelfLevels=[39.5,52.3,65.1,77.9,90.7];
-const shelfSlots=[14,20,26,30,39,45,51,57,63,70,76,82,88];
+const shelfLevels=[30.5,42.5,54.5,66.5,78.5,90.5];
+const shelfSlots=[23,28,43,48,53,58,73,78,83];
 const slotsPerShelf=shelfSlots.length;
-const baySlots=[[0,1,2,3],[4,5,6,7,8],[9,10,11,12]];
+const baySlots=[[0,1],[2,3,4,5],[6,7,8]];
 let activeShelf="reading";
 let selectedShelfIndex=0;
 let books=JSON.parse(localStorage.getItem("bookverse-books")||"[]");
@@ -24,7 +24,7 @@ function resolvePosition(item){
 }
 function defaultPosition(index){return findFreePosition(activeShelf) || positionFor(0,0)}
 function findFreePosition(status,shelfIndex=null,excludeId=null,bayIndex=null){
- const levels=shelfIndex===null?[0,1,2,3,4]:[shelfIndex];
+ const levels=shelfIndex===null?[0,1,2,3,4,5]:[shelfIndex];
  for(const level of levels){
   const allowed=bayIndex===null?Array.from({length:slotsPerShelf},(_,i)=>i):baySlots[bayIndex];
   const used=new Set(books.filter(b=>b.status===status&&b.id!==excludeId&&b.position?.shelfIndex===level).map(b=>b.position?.slot));
@@ -35,9 +35,9 @@ function findFreePosition(status,shelfIndex=null,excludeId=null,bayIndex=null){
 function makeBook(book,index){
  const el=document.createElement("button");el.type="button";el.className="book";el.dataset.id=book.id;
  let pos=book.position;
- if(!pos||!Number.isInteger(pos.shelfIndex)||pos.shelfIndex<0||!Number.isInteger(pos.slot)||pos.slot<0||pos.slot>=slotsPerShelf){pos=findFreePosition(book.status)||positionFor(0,0);book.position=pos;save()}else{const oldLevel=Math.max(0,Math.min(4,pos.shelfIndex));const mapped=oldLevel;pos=positionFor(mapped,pos.slot);book.position=pos;}
+ if(!pos||!Number.isInteger(pos.shelfIndex)||pos.shelfIndex<0||!Number.isInteger(pos.slot)||pos.slot<0||pos.slot>=slotsPerShelf){pos=findFreePosition(book.status)||positionFor(0,0);book.position=pos;save()}else{const oldLevel=Math.max(0,Math.min(5,pos.shelfIndex));const mapped=oldLevel;pos=positionFor(mapped,pos.slot);book.position=pos;}
  el.style.left=pos.x+"%";el.style.top=pos.y+"%";el.style.bottom="auto";el.style.bottom="auto";el.style.zIndex=String(10+(book.stackIndex||0));el.classList.add("book--"+(book.displayMode||"spine"));if(book.displayMode==="stack")el.style.transform="translate(-50%,-100%) translateY(-"+((book.stackIndex||0)*8)+"px)";
- const h=30,w=16;
+ const h=48,w=20;
  el.style.setProperty("--height",h+"px");el.style.setProperty("--book-color",book.color||palettes[index%palettes.length]);el.style.width=w+"px";
  el.innerHTML='<span class="book-title"></span><span class="book-author"></span><span class="book-mark">✧</span>';
  el.querySelector(".book-title").textContent=book.title;el.setAttribute("aria-label",book.title);
