@@ -367,3 +367,61 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden}
  .book-dialog input:not([type=file]),.book-dialog select{height:39px}
  .primary-button{margin-top:16px}
 }
+
+
+/* v46 — ornamental Dark Romance frame for the add-book page */
+#bookDialog{
+  isolation:isolate;
+  border:1px solid rgba(211,190,205,.82);
+  outline:1px solid rgba(211,190,205,.22);
+  outline-offset:-7px;
+  background:
+    radial-gradient(ellipse at 0% 0%,rgba(133,62,91,.22),transparent 36%),
+    radial-gradient(ellipse at 100% 100%,rgba(133,62,91,.16),transparent 34%),
+    linear-gradient(145deg,#2b1422 0%,#1b0c16 48%,#100910 100%);
+}
+#bookDialog form{position:relative;z-index:1}
+#bookDialog .dialog-flower{
+  position:absolute;
+  z-index:2;
+  pointer-events:none;
+  color:#d5bdcc;
+  font-family:Georgia,serif;
+  font-size:36px;
+  line-height:1;
+  opacity:.78;
+  text-shadow:0 0 9px rgba(205,167,190,.48),0 2px 9px rgba(0,0,0,.8);
+}
+#bookDialog .dialog-flower::after{
+  content:"✧";
+  position:absolute;
+  font-size:12px;
+  color:#eee0e9;
+  text-shadow:0 0 8px rgba(224,195,214,.8);
+}
+#bookDialog .flower-tl{top:7px;left:8px;transform:rotate(-42deg)}
+#bookDialog .flower-tl::after{top:25px;left:24px}
+#bookDialog .flower-tr{top:7px;right:8px;transform:scaleX(-1) rotate(-42deg)}
+#bookDialog .flower-tr::after{top:25px;left:24px}
+#bookDialog .flower-bl{bottom:7px;left:8px;transform:scaleY(-1) rotate(-42deg)}
+#bookDialog .flower-bl::after{top:25px;left:24px}
+#bookDialog .flower-br{bottom:7px;right:8px;transform:scale(-1) rotate(-42deg)}
+#bookDialog .flower-br::after{top:25px;left:24px}
+#bookDialog::before{
+  height:1px;
+  margin:0 26px 19px;
+  background:linear-gradient(90deg,transparent,#9d8193 18%,#e0cbd8 50%,#9d8193 82%,transparent);
+}
+#bookDialog::after{content:"❧";font-size:20px;margin:17px auto -8px;color:#cbb1c1}
+#bookDialog .dialog-top{padding:0 2px}
+#bookDialog .eyebrow{letter-spacing:3.4px}
+#bookDialog .primary-button{
+  border-color:rgba(222,198,214,.9);
+  background:linear-gradient(105deg,#3b1729,#77364f 48%,#351322);
+  box-shadow:0 7px 22px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.16),0 0 14px rgba(125,65,91,.13);
+}
+@media(max-width:480px){
+  #bookDialog .dialog-flower{font-size:29px;opacity:.72}
+  #bookDialog .flower-tl,#bookDialog .flower-tr{top:7px}
+  #bookDialog .flower-bl,#bookDialog .flower-br{bottom:7px}
+}
