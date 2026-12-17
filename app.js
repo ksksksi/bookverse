@@ -6,11 +6,14 @@ const palettes=["#4b1428","#25313d","#55212b","#30233f","#713044","#263d3c","#4a
 // Shelf baselines follow the actual horizontal boards in the background image.
 // Calibrated to the six visible horizontal shelf boards in the full-screen hall.
 // X values are centers of book spines, kept inside the three arch bays.
-const shelfLevels=[28.5,41.5,54.5,67.5,80.5,93.5];
+// Baselines match the six actual shelf boards in the full-screen background.
+const shelfLevels=[40.5,48,55.5,63,70.5,78];
+// Three usable bays: fill from the left edge of the first bay, then continue
+// through the middle and right bays. Centers are evenly spaced to avoid overlap.
 const baySlots=[
- ...Array.from({length:7},(_,i)=>47+i*1.9),
- ...Array.from({length:10},(_,i)=>62+i*2.0),
- ...Array.from({length:7},(_,i)=>84+i*1.9)
+ ...Array.from({length:10},(_,i)=>25.7+i*1.82),
+ ...Array.from({length:13},(_,i)=>47.0+i*1.82),
+ ...Array.from({length:10},(_,i)=>76.0+i*1.82)
 ];
 const slotsPerShelf=baySlots.length;
 const bayRanges=[[0,6],[7,16],[17,23]];
@@ -91,6 +94,7 @@ function arrangeBooks(status){
   }else groups.push({key:"single-"+b.id,items:[b],first:index});
  });
  groups.sort((a,b)=>a.first-b.first);
+ // Keep each series together and sort its volumes numerically.
  let cursor=0;
  groups.forEach(group=>{
   group.items.sort((a,b)=>(Number(a.part)||999)-(Number(b.part)||999));
