@@ -3,17 +3,17 @@ const palettes=["#512333","#263b3b","#573b28","#332b49","#703b32","#26364a","#59
 
 // Координаты опорных поверхностей полок на иллюстрации (в процентах высоты сцены).
 // Книги ставятся основанием на полку, а не в произвольные вертикальные ряды.
-const shelfLevels=[43,57,71,85];
+const shelfLevels=[28,36,44,52];
 let activeShelf="reading";
 let books=JSON.parse(localStorage.getItem("bookverse-books")||"[]");
-const row=document.getElementById("booksRow"),empty=document.getElementById("emptyNote"),scene=document.getElementById("shelfScene"),dialog=document.getElementById("bookDialog"),form=document.getElementById("bookForm");
+const row=document.getElementById("booksRow"),scene=document.getElementById("shelfScene"),dialog=document.getElementById("bookDialog"),form=document.getElementById("bookForm");
 
 function save(){localStorage.setItem("bookverse-books",JSON.stringify(books))}
 function defaultPosition(index){
- const perShelf=9;
+ const perShelf=7;
  const shelfIndex=Math.floor(index/perShelf)%shelfLevels.length;
  const slot=index%perShelf;
- return {x:8+slot*10.5,y:shelfLevels[shelfIndex],shelfIndex};
+ return {x:12+slot*12.5,y:shelfLevels[shelfIndex],shelfIndex};
 }
 function nearestShelf(y){
  return shelfLevels.reduce((best,value,index)=>Math.abs(value-y)<Math.abs(shelfLevels[best]-y)?index:best,0);
@@ -67,7 +67,6 @@ function render(){
  const current=books.filter(book=>book.status===activeShelf);
  row.innerHTML="";
  current.forEach((book,index)=>row.appendChild(makeBook(book,index)));
- empty.hidden=true;
 }
 function showBookActions(id){
  const book=books.find(item=>item.id===id);if(!book)return;
@@ -81,7 +80,6 @@ function notify(message){
  toast.classList.add("show");setTimeout(()=>toast.classList.remove("show"),2200);
 }
 function openDialog(){dialog.showModal();document.getElementById("bookName").focus()}
-document.querySelectorAll(".shelf-tab").forEach(tab=>tab.addEventListener("click",()=>{activeShelf=tab.dataset.shelf;render()}));
 
 document.getElementById("closeDialog").addEventListener("click",()=>dialog.close());
 form.addEventListener("submit",event=>{
@@ -90,11 +88,6 @@ form.addEventListener("submit",event=>{
  const sameShelf=books.filter(book=>book.status===status);
  books.push({id:String(Date.now())+Math.random(),title,author:document.getElementById("bookAuthor").value.trim(),status,position:defaultPosition(sameShelf.length)});
  activeShelf=status;save();render();form.reset();dialog.close();notify("Книга появилась на стеллаже");
-});
-document.getElementById("searchButton").addEventListener("click",()=>{
- const q=prompt("Найти книгу в твоей библиотеке:");
- if(q){const found=books.find(b=>b.title.toLowerCase().includes(q.toLowerCase())||(b.author||"").toLowerCase().includes(q.toLowerCase()));
-  if(found){activeShelf=found.status;render();notify("Нашла: "+found.title)}else notify("Такой книги пока нет в библиотеке")}
 });
 document.getElementById("bookStatus").value=activeShelf;
 scene.addEventListener("click",e=>{if(e.target.closest(".book"))return;document.getElementById("bookStatus").value=activeShelf;openDialog()});
