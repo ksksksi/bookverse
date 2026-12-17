@@ -11,12 +11,12 @@ const shelfLevels=[26,32.5,39,45.5,52,58.5];
 // Three usable bays: fill from the left edge of the first bay, then continue
 // through the middle and right bays. Centers are evenly spaced to avoid overlap.
 const baySlots=[
- ...Array.from({length:6},(_,i)=>18.5+i*3.65),
- ...Array.from({length:8},(_,i)=>43.8+i*3.55),
- ...Array.from({length:6},(_,i)=>72.0+i*3.55)
+ ...Array.from({length:10},(_,i)=>25.7+i*1.82),
+ ...Array.from({length:13},(_,i)=>47.0+i*1.82),
+ ...Array.from({length:10},(_,i)=>76.0+i*1.82)
 ];
 const slotsPerShelf=baySlots.length;
-const bayRanges=[[0,5],[6,13],[14,19]];
+const bayRanges=[[0,6],[7,16],[17,23]];
 const bayIndexes=bayRanges.map(([start,end])=>Array.from({length:end-start+1},(_,i)=>start+i));
 let activeShelf="reading";
 let selectedShelfIndex=0;
