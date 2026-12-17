@@ -230,3 +230,22 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden}
 .book--spine{height:46px!important;max-height:46px!important;width:13px!important}
 .book--cover{height:46px!important;max-height:46px!important;width:28px!important}
 .book--stack{height:15px!important;max-height:15px!important;width:34px!important;transform:translate(-50%,-100%)!important}
+
+
+/* Ornaments use the same shelf slots as books and stay compact inside a bay */
+.decoration{
+  width:18px!important;
+  height:22px!important;
+  max-width:18px!important;
+  max-height:22px!important;
+  padding:0!important;
+  margin:0!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  font-size:16px!important;
+  line-height:1!important;
+  overflow:hidden!important;
+  transform:translate(-50%,-100%)!important;
+  box-sizing:border-box!important;
+}
