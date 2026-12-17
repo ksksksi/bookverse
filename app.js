@@ -24,7 +24,8 @@ function showConfirm(position,book,element,oldPosition){
 function makeBook(book,index){
  const el=document.createElement("button");el.type="button";el.className="book";el.dataset.id=book.id;
  const pos=book.position||defaultPosition(index);el.style.left=pos.x+"%";el.style.top=pos.y+"%";
- const h=book.height||Math.round(54+(index*7+book.title.length*3)%19),w=book.width||Math.round(14+(index*3)%7);
+ const originalHeight=book.height||Math.round(54+(index*7+book.title.length*3)%19),originalWidth=book.width||Math.round(14+(index*3)%7);
+ const h=Math.max(28,Math.round(originalHeight*0.5)),w=Math.max(8,Math.round(originalWidth*0.5));
  el.style.setProperty("--height",h+"px");el.style.setProperty("--book-color",book.color||palettes[index%palettes.length]);el.style.width=w+"px";
  el.innerHTML='<span class="book-title"></span><span class="book-author"></span><span class="book-mark">✧</span>';
  el.querySelector(".book-title").textContent=book.title;el.querySelector(".book-author").textContent=book.author||"BOOKVERSE";el.setAttribute("aria-label",book.title);
