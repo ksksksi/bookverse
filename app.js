@@ -4,14 +4,17 @@ const palettes=["#4b1428","#25313d","#55212b","#30233f","#713044","#263d3c","#4a
 // Six shelf ledges; books are packed from the left edge, row by row.
 // Coordinates are relative to the tall portrait stage (not the visible browser viewport).
 // Shelf baselines follow the actual horizontal boards in the background image.
-const shelfLevels=[24.5,33.5,42.5,51.5,60.5,69.5];
-const shelfSlots=[
- ...Array.from({length:9},(_,i)=>29.5+i*1.65),
- ...Array.from({length:17},(_,i)=>54+i*1.65),
- ...Array.from({length:9},(_,i)=>81+i*1.65)
+// Calibrated to the six visible horizontal shelf boards in the full-screen hall.
+// X values are centers of book spines, kept inside the three arch bays.
+const shelfLevels=[31.5,42.8,54.1,65.4,76.7,88.0];
+const baySlots=[
+ ...Array.from({length:7},(_,i)=>12.5+i*2.35),
+ ...Array.from({length:10},(_,i)=>37.5+i*2.45),
+ ...Array.from({length:7},(_,i)=>73+i*2.35)
 ];
-const slotsPerShelf=shelfSlots.length;
-const baySlots=[Array.from({length:9},(_,i)=>i),Array.from({length:17},(_,i)=>i+9),Array.from({length:9},(_,i)=>i+26)];
+const slotsPerShelf=baySlots.length;
+const bayRanges=[[0,6],[7,16],[17,23]];
+const bayIndexes=bayRanges.map(([start,end])=>Array.from({length:end-start+1},(_,i)=>start+i));
 let activeShelf="reading";
 let selectedShelfIndex=0;
 let books=JSON.parse(localStorage.getItem("bookverse-books")||"[]");
@@ -34,7 +37,7 @@ function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open
 async function storeFile(id,file){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction("books","readwrite");tx.objectStore("books").put(file,id);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}})}
 async function getFile(id){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction("books");const q=tx.objectStore("books").get(id);q.onsuccess=()=>{db.close();resolve(q.result||null)};q.onerror=()=>{db.close();reject(q.error)}})}
 async function deleteFile(id){try{const db=await openDB();await new Promise((resolve,reject)=>{const tx=db.transaction("books","readwrite");tx.objectStore("books").delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close()}catch{}}
-function positionFor(shelfIndex,slot){const safeLevel=Math.max(0,Math.min(shelfLevels.length-1,Number(shelfIndex)||0));const safeSlot=Math.max(0,Math.min(slotsPerShelf-1,Number(slot)||0));return{x:shelfSlots[safeSlot],y:shelfLevels[safeLevel],shelfIndex:safeLevel,slot:safeSlot}}
+function positionFor(shelfIndex,slot){const safeLevel=Math.max(0,Math.min(shelfLevels.length-1,Number(shelfIndex)||0));const safeSlot=Math.max(0,Math.min(slotsPerShelf-1,Number(slot)||0));return{x:baySlots[safeSlot],y:shelfLevels[safeLevel],shelfIndex:safeLevel,slot:safeSlot}}
 function normalizedPosition(pos){
  const level=Math.max(0,Math.min(shelfLevels.length-1,Number(pos?.shelfIndex)||0));
  const slot=Math.max(0,Math.min(slotsPerShelf-1,Number(pos?.slot)||0));
@@ -45,8 +48,8 @@ function resolvePosition(item){
   const anchor=books.find(b=>b.id===item.anchorId)||decorations.find(d=>d.id===item.anchorId);
   if(anchor?.position){
    const p=normalizedPosition(anchor.position);
-   const bayIndex=p.slot<5?0:p.slot<10?1:2;
-   const bay=baySlots[bayIndex];
+   const bayIndex=p.slot<=6?0:p.slot<=16?1:2;
+   const bay=bayIndexes[bayIndex];
    const offset=item.relation==="left"?-1:item.relation==="right"?1:0;
    const targetSlot=Math.max(bay[0],Math.min(bay[bay.length-1],p.slot+offset));
    return positionFor(p.shelfIndex,targetSlot);
@@ -58,7 +61,7 @@ function defaultPosition(index){return findFreePosition(activeShelf) || position
 function findFreePosition(status,shelfIndex=null,excludeId=null,bayIndex=null){
  const levels=shelfIndex===null?[0,1,2,3,4,5]:[shelfIndex];
  for(const level of levels){
-  const allowed=bayIndex===null?Array.from({length:slotsPerShelf},(_,i)=>i):baySlots[bayIndex];
+  const allowed=bayIndex===null?Array.from({length:slotsPerShelf},(_,i)=>i):bayIndexes[bayIndex];
   const used=new Set(books.filter(b=>b.status===status&&b.id!==excludeId&&b.position?.shelfIndex===level).map(b=>b.position?.slot));
   for(const slot of allowed)if(!used.has(slot))return positionFor(level,slot);
  }
