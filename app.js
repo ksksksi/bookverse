@@ -10,13 +10,11 @@ const palettes=["#4b1428","#25313d","#55212b","#30233f","#713044","#263d3c","#4a
 const shelfLevels=[26,32.5,39,45.5,52,58.5];
 // Three usable bays: fill from the left edge of the first bay, then continue
 // through the middle and right bays. Centers are evenly spaced to avoid overlap.
-const baySlots=[
- ...Array.from({length:10},(_,i)=>25.7+i*1.82),
- ...Array.from({length:13},(_,i)=>47.0+i*1.82),
- ...Array.from({length:10},(_,i)=>76.0+i*1.82)
-];
+// Calibrated centers inside the three visible shelf bays.
+// A 4% step leaves enough room even for a horizontal book.
+const baySlots=[24,28,32,36,40, 48,52,56,60,64,68,72, 78,82,86,90,94];
 const slotsPerShelf=baySlots.length;
-const bayRanges=[[0,6],[7,16],[17,23]];
+const bayRanges=[[0,4],[5,11],[12,16]];
 const bayIndexes=bayRanges.map(([start,end])=>Array.from({length:end-start+1},(_,i)=>start+i));
 let activeShelf="reading";
 let selectedShelfIndex=0;
@@ -51,7 +49,7 @@ function resolvePosition(item){
   const anchor=books.find(b=>b.id===item.anchorId)||decorations.find(d=>d.id===item.anchorId);
   if(anchor?.position){
    const p=normalizedPosition(anchor.position);
-   const bayIndex=p.slot<=6?0:p.slot<=16?1:2;
+   const bayIndex=p.slot<=4?0:p.slot<=11?1:2;
    const bay=bayIndexes[bayIndex];
    const offset=item.relation==="left"?-1:item.relation==="right"?1:0;
    const targetSlot=Math.max(bay[0],Math.min(bay[bay.length-1],p.slot+offset));
