@@ -20,6 +20,8 @@
 <h2>Новая история</h2><p class="dialog-description">Добавь книгу на свою полку</p>
 <label>Название книги<input id="bookName" placeholder="Например, Алые письма" required maxlength="70"></label>
 <label>Автор<input id="bookAuthor" placeholder="Имя автора" maxlength="60"></label>
+<label>Файл книги (EPUB, PDF, TXT и другие)<input id="bookFile" type="file" accept=".epub,.pdf,.txt,.fb2,.mobi,.azw,.azw3,.doc,.docx,application/pdf,text/plain" /></label>
+<p class="file-note" id="fileNote">Файл сохранится в этом браузере на твоём устройстве.</p>
 <label>Раздел<select id="bookStatus"><option value="reading">Читаю</option><option value="want">Хочу прочитать</option><option value="read">Прочитано</option><option value="dropped">Заброшено</option></select></label>
 <button class="primary-button" type="submit">Добавить на полку</button>
 </form></dialog>
