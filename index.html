@@ -6,34 +6,35 @@
 <meta name="theme-color" content="#10070d">
 <meta name="description" content="Bookverse — твоя библиотека миров">
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="styles.css?v=4">
+<link rel="stylesheet" href="styles.css?v=5">
 <title>Bookverse — твоя библиотека миров</title>
 </head>
 <body>
 <main class="app-shell">
   <header class="topbar">
     <button class="icon-button" id="menuButton" aria-label="Меню">☰</button>
-    <div class="brand">
-      <div class="brand-mark">B</div>
-      <div><div class="brand-name">BOOKVERSE</div><div class="brand-subtitle">ТВОЯ БИБЛИОТЕКА МИРОВ</div></div>
-    </div>
+    <div class="brand"><div class="brand-mark">B</div><div><div class="brand-name">BOOKVERSE</div><div class="brand-subtitle">ТВОЯ БИБЛИОТЕКА МИРОВ</div></div></div>
     <button class="icon-button" id="searchButton" aria-label="Поиск">⌕</button>
   </header>
   <section class="library-heading">
     <div class="eyebrow">ТВОЯ ЛИЧНАЯ БИБЛИОТЕКА</div>
     <h1 id="shelfTitle">Читаю</h1>
     <p id="shelfDescription">Истории, в которых ты сейчас живёшь</p>
-    <div class="shelf-count"><span id="bookCount">0</span> КНИГ НА ПОЛКЕ</div>
+    <div class="shelf-count"><span id="bookCount">0</span> КНИГ НА ПОЛКАХ</div>
   </section>
-  <section class="library-stage" id="shelfScene" aria-label="Книжный зал">
-    <div class="scene-shade"></div>
-    <div class="books-row" id="booksRow"></div>
-    <div class="empty-note" id="emptyNote">
-      <span class="empty-ornament">✧</span>
-      <strong>Эта полка ждёт твоих историй</strong>
-      <small>Добавь первую книгу в свою библиотеку</small>
-      <button class="text-button" id="emptyAddButton">Добавить книгу</button>
+  <section class="library-stage" id="shelfScene" aria-label="Интерактивный книжный стеллаж">
+    <div class="bookcase">
+      <div class="bookcase-crown"></div>
+      <div class="bookcase-side left"></div><div class="bookcase-side right"></div>
+      <div class="bookcase-back"></div>
+      <div class="bookcase-bay bay-left"><i></i><i></i><i></i><i></i></div>
+      <div class="bookcase-bay bay-center"><i></i><i></i><i></i><i></i></div>
+      <div class="bookcase-bay bay-right"><i></i><i></i><i></i><i></i></div>
+      <div class="bookcase-plinth"></div>
+      <div class="bookcase-ornament ornament-left">✥</div><div class="bookcase-ornament ornament-right">✥</div>
     </div>
+    <div class="books-row" id="booksRow"></div>
+    <div class="empty-note" id="emptyNote"><span class="empty-ornament">✧</span><strong>Эта полка ждёт твоих историй</strong><small>Добавь первую книгу в свою библиотеку</small><button class="text-button" id="emptyAddButton">Добавить книгу</button></div>
     <div class="swipe-hint"><span>←</span> ЛИСТАЙ МЕЖДУ ПОЛКАМИ <span>→</span></div>
   </section>
   <div class="shelf-switcher" id="shelfSwitcher">
@@ -43,24 +44,18 @@
     <button class="shelf-tab" data-shelf="dropped"><span class="tab-gem">◇</span><span>Заброшено</span></button>
   </div>
   <footer class="bottom-nav">
-    <button class="bottom-item active"><span>⌂</span>Библиотека</button>
-    <button class="bottom-item" id="catalogButton"><span>▤</span>Каталог</button>
-    <button class="add-book-button" id="addBookButton" aria-label="Добавить книгу">+</button>
-    <button class="bottom-item" id="roomsButton"><span>♧</span>Комнаты</button>
-    <button class="bottom-item" id="profileButton"><span>◉</span>Профиль</button>
+    <button class="bottom-item active"><span>⌂</span>Библиотека</button><button class="bottom-item" id="catalogButton"><span>▤</span>Каталог</button>
+    <button class="add-book-button" id="addBookButton" aria-label="Добавить книгу">+</button><button class="bottom-item" id="roomsButton"><span>♧</span>Комнаты</button><button class="bottom-item" id="profileButton"><span>◉</span>Профиль</button>
   </footer>
 </main>
-<dialog class="book-dialog" id="bookDialog">
-  <form id="bookForm">
-    <div class="dialog-top"><span class="eyebrow">ТВОЯ КОЛЛЕКЦИЯ</span><button type="button" class="close-button" id="closeDialog">×</button></div>
-    <h2>Новая история</h2><p class="dialog-description">Добавь книгу на свою полку</p>
-    <label>Название книги<input id="bookName" placeholder="Например, Алые письма" required maxlength="70"></label>
-    <label>Автор<input id="bookAuthor" placeholder="Имя автора" maxlength="60"></label>
-    <label>Раздел<select id="bookStatus"><option value="reading">Читаю</option><option value="want">Хочу прочитать</option><option value="read">Прочитано</option><option value="dropped">Заброшено</option></select></label>
-    <button class="primary-button" type="submit">Добавить на полку</button>
-  </form>
-</dialog>
+<dialog class="book-dialog" id="bookDialog"><form id="bookForm">
+<div class="dialog-top"><span class="eyebrow">ТВОЯ КОЛЛЕКЦИЯ</span><button type="button" class="close-button" id="closeDialog">×</button></div>
+<h2>Новая история</h2><p class="dialog-description">Добавь книгу на свою полку</p>
+<label>Название книги<input id="bookName" placeholder="Например, Алые письма" required maxlength="70"></label>
+<label>Автор<input id="bookAuthor" placeholder="Имя автора" maxlength="60"></label>
+<label>Раздел<select id="bookStatus"><option value="reading">Читаю</option><option value="want">Хочу прочитать</option><option value="read">Прочитано</option><option value="dropped">Заброшено</option></select></label>
+<button class="primary-button" type="submit">Добавить на полку</button>
+</form></dialog>
 <div class="toast" id="toast" role="status"></div>
 <script src="app.js"></script>
-</body>
-</html>
+</body></html>
