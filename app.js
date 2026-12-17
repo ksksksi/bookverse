@@ -1,7 +1,7 @@
 const shelves={reading:"Читаю",want:"Хочу прочитать",read:"Прочитано",dropped:"Заброшено"};
 const shelfKeys=Object.keys(shelves);
 const palettes=["#4b1428","#25313d","#55212b","#30233f","#713044","#263d3c","#4a3027","#3d1830","#25283d","#603b32"];
-const shelfLevels=[36.8,49.7,62.4,75.1,87.8];
+const shelfLevels=[31.5,43.8,56.1,68.4,80.7];
 const shelfSlots=[12,17,22,27,38,43,48,53,70,75,80,85];
 const slotsPerShelf=shelfSlots.length;
 let activeShelf="reading";
@@ -16,14 +16,14 @@ function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open
 async function storeFile(id,file){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction("books","readwrite");tx.objectStore("books").put(file,id);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}})}
 async function getFile(id){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction("books");const q=tx.objectStore("books").get(id);q.onsuccess=()=>{db.close();resolve(q.result||null)};q.onerror=()=>{db.close();reject(q.error)}})}
 async function deleteFile(id){try{const db=await openDB();await new Promise((resolve,reject)=>{const tx=db.transaction("books","readwrite");tx.objectStore("books").delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close()}catch{}}
-function positionFor(shelfIndex,slot){return{x:shelfSlots[slot],y:shelfLevels[shelfIndex],shelfIndex,slot}}
+function positionFor(shelfIndex,slot){const safeLevel=Math.max(0,Math.min(shelfLevels.length-1,Number(shelfIndex)||0));const safeSlot=Math.max(0,Math.min(slotsPerShelf-1,Number(slot)||0));return{x:shelfSlots[safeSlot],y:shelfLevels[safeLevel],shelfIndex:safeLevel,slot:safeSlot}}
 function resolvePosition(item){
  if(item.anchorId){const anchor=books.find(b=>b.id===item.anchorId)||decorations.find(d=>d.id===item.anchorId);if(anchor?.position){const p=anchor.position;const dx=item.relation==="left"?-4:item.relation==="right"?4:0;return{x:Math.max(4,Math.min(96,p.x+dx)),y:p.y,shelfIndex:p.shelfIndex,slot:p.slot}}}
  return positionFor(item.position?.shelfIndex??0,item.position?.slot??0);
 }
 function defaultPosition(index){return findFreePosition(activeShelf) || positionFor(0,0)}
 function findFreePosition(status,shelfIndex=null,excludeId=null){
- const levels=shelfIndex===null?[0,1,2,3,4,5,6,7]:[shelfIndex];
+ const levels=shelfIndex===null?[0,1,2,3,4]:[shelfIndex];
  for(const level of levels){
   const used=new Set(books.filter(b=>b.status===status&&b.id!==excludeId&&b.position?.shelfIndex===level).map(b=>b.position?.slot));
   for(let slot=0;slot<slotsPerShelf;slot++)if(!used.has(slot))return positionFor(level,slot);
@@ -33,9 +33,9 @@ function findFreePosition(status,shelfIndex=null,excludeId=null){
 function makeBook(book,index){
  const el=document.createElement("button");el.type="button";el.className="book";el.dataset.id=book.id;
  let pos=book.position;
- if(!pos||!Number.isInteger(pos.shelfIndex)||pos.shelfIndex<0||!Number.isInteger(pos.slot)||pos.slot<0||pos.slot>=slotsPerShelf){pos=findFreePosition(book.status)||positionFor(0,0);book.position=pos;save()}else{const oldLevel=Math.max(0,Math.min(7,pos.shelfIndex));const mapped=Math.round(oldLevel*4/7);pos=positionFor(mapped,pos.slot);book.position=pos;}
- el.style.left=pos.x+"%";el.style.top=pos.y+"%";el.style.bottom="auto";el.style.zIndex=String(10+(book.stackIndex||0));el.classList.add("book--"+(book.displayMode||"spine"));if(book.displayMode==="stack")el.style.transform="translate(-50%,-100%) translateY(-"+((book.stackIndex||0)*8)+"px)";
- const h=38,w=19;
+ if(!pos||!Number.isInteger(pos.shelfIndex)||pos.shelfIndex<0||!Number.isInteger(pos.slot)||pos.slot<0||pos.slot>=slotsPerShelf){pos=findFreePosition(book.status)||positionFor(0,0);book.position=pos;save()}else{const oldLevel=Math.max(0,Math.min(4,pos.shelfIndex));const mapped=oldLevel;pos=positionFor(mapped,pos.slot);book.position=pos;}
+ el.style.left=pos.x+"%";el.style.top=pos.y+"%";el.style.bottom="auto";el.style.bottom="auto";el.style.zIndex=String(10+(book.stackIndex||0));el.classList.add("book--"+(book.displayMode||"spine"));if(book.displayMode==="stack")el.style.transform="translate(-50%,-100%) translateY(-"+((book.stackIndex||0)*8)+"px)";
+ const h=30,w=16;
  el.style.setProperty("--height",h+"px");el.style.setProperty("--book-color",book.color||palettes[index%palettes.length]);el.style.width=w+"px";
  el.innerHTML='<span class="book-title"></span><span class="book-author"></span><span class="book-mark">✧</span>';
  el.querySelector(".book-title").textContent=book.title;el.setAttribute("aria-label",book.title);
