@@ -18,9 +18,21 @@ async function storeFile(id,file){const db=await openDB();return new Promise((re
 async function getFile(id){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction("books");const q=tx.objectStore("books").get(id);q.onsuccess=()=>{db.close();resolve(q.result||null)};q.onerror=()=>{db.close();reject(q.error)}})}
 async function deleteFile(id){try{const db=await openDB();await new Promise((resolve,reject)=>{const tx=db.transaction("books","readwrite");tx.objectStore("books").delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close()}catch{}}
 function positionFor(shelfIndex,slot){const safeLevel=Math.max(0,Math.min(shelfLevels.length-1,Number(shelfIndex)||0));const safeSlot=Math.max(0,Math.min(slotsPerShelf-1,Number(slot)||0));return{x:shelfSlots[safeSlot],y:shelfLevels[safeLevel],shelfIndex:safeLevel,slot:safeSlot}}
+function normalizedPosition(pos){
+ const level=Math.max(0,Math.min(shelfLevels.length-1,Number(pos?.shelfIndex)||0));
+ const slot=Math.max(0,Math.min(slotsPerShelf-1,Number(pos?.slot)||0));
+ return positionFor(level,slot);
+}
 function resolvePosition(item){
- if(item.anchorId){const anchor=books.find(b=>b.id===item.anchorId)||decorations.find(d=>d.id===item.anchorId);if(anchor?.position){const p=anchor.position;const dx=item.relation==="left"?-4:item.relation==="right"?4:0;return{x:Math.max(4,Math.min(96,p.x+dx)),y:p.y,shelfIndex:p.shelfIndex,slot:p.slot}}}
- return positionFor(item.position?.shelfIndex??0,item.position?.slot??0);
+ if(item.anchorId){
+  const anchor=books.find(b=>b.id===item.anchorId)||decorations.find(d=>d.id===item.anchorId);
+  if(anchor?.position){
+   const p=normalizedPosition(anchor.position);
+   const dx=item.relation==="left"?-4:item.relation==="right"?4:0;
+   return{x:Math.max(8,Math.min(92,p.x+dx)),y:p.y,shelfIndex:p.shelfIndex,slot:p.slot};
+  }
+ }
+ return normalizedPosition(item.position);
 }
 function defaultPosition(index){return findFreePosition(activeShelf) || positionFor(0,0)}
 function findFreePosition(status,shelfIndex=null,excludeId=null,bayIndex=null){
@@ -35,7 +47,7 @@ function findFreePosition(status,shelfIndex=null,excludeId=null,bayIndex=null){
 function makeBook(book,index){
  const el=document.createElement("button");el.type="button";el.className="book";el.dataset.id=book.id;
  let pos=book.position;
- if(!pos||!Number.isInteger(pos.shelfIndex)||pos.shelfIndex<0||!Number.isInteger(pos.slot)||pos.slot<0||pos.slot>=slotsPerShelf){pos=findFreePosition(book.status)||positionFor(0,0);book.position=pos;save()}else{const oldLevel=Math.max(0,Math.min(5,pos.shelfIndex));const mapped=oldLevel;pos=positionFor(mapped,pos.slot);book.position=pos;}
+ if(!pos||!Number.isInteger(pos.shelfIndex)||pos.shelfIndex<0||!Number.isInteger(pos.slot)||pos.slot<0||pos.slot>=slotsPerShelf){pos=findFreePosition(book.status)||positionFor(0,0);book.position=pos;save()}else{pos=normalizedPosition(pos);book.position=pos;}
  el.style.left=pos.x+"%";el.style.top=pos.y+"%";el.style.bottom="auto";el.style.bottom="auto";el.style.zIndex=String(10+(book.stackIndex||0));el.classList.add("book--"+(book.displayMode||"spine"));if(book.displayMode==="stack")el.style.transform="translate(-50%,-100%) translateY(-"+((book.stackIndex||0)*8)+"px)";
  const h=48,w=20;
  el.style.setProperty("--height",h+"px");el.style.setProperty("--book-color",book.color||palettes[index%palettes.length]);el.style.width=w+"px";
@@ -48,7 +60,12 @@ function render(){
  row.innerHTML="";
  const current=books.filter(b=>b.status===activeShelf);
  current.forEach((b,i)=>row.appendChild(makeBook(b,i)));
+ current.forEach(b=>{if(b.position)b.position=normalizedPosition(b.position)});
  decorations.filter(d=>d.status===activeShelf).forEach((d,i)=>row.appendChild(makeDecoration(d,i)));
+ books.forEach(b=>{if(b.position)b.position=normalizedPosition(b.position)});
+ decorations.forEach(d=>{if(d.anchorId){const a=books.find(b=>b.id===d.anchorId)||decorations.find(x=>x.id===d.anchorId);if(a?.position)d.position=normalizedPosition(a.position)}else if(d.position)d.position=normalizedPosition(d.position)});
+ save();
+ localStorage.setItem("bookverse-decorations",JSON.stringify(decorations));
 }
 function makeDecoration(item,index){
  const el=document.createElement("button");el.type="button";el.className="decoration";const p=resolvePosition(item);el.style.left=p.x+"%";el.style.top=p.y+"%";el.textContent=item.symbol;el.title=item.label;
