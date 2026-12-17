@@ -81,3 +81,13 @@ body{min-height:100svh;overflow:hidden}button{font:inherit}
 .collection-picker p,.remove-question{font:500 15px 'Cormorant Garamond';color:#f4e4ee;line-height:1.4}
 #collectionChoices{display:grid;gap:8px;margin-top:12px}
 .collection-choice.current{border-color:#d6b7c8;background:linear-gradient(100deg,#71334f,#3d1c30);box-shadow:0 0 14px rgba(190,130,160,.16)}
+
+
+/* Compact book spines: approximately half the previous visual size */
+.book{height:var(--height,32px);width:var(--book-width,9px);min-width:8px}
+.book-title{font-size:5px;letter-spacing:0;max-height:72%}
+.book-author{display:none}
+.book-mark{font-size:5px}
+.book:before{inset:2px 1px}
+.book:after{left:2px;width:1px}
+.book.dragging{transform:translate(-50%,-100%) scale(1.12)}
