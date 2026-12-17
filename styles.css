@@ -3,7 +3,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:#080408;color:var(--cream);font-family:Manrope,sans-serif}
 body{min-height:100svh;overflow:hidden}button{font:inherit}
-.app-shell{width:100%;max-width:560px;height:100svh;min-height:600px;margin:auto;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#351522 0%,#160912 52%,#070407 100%);isolation:isolate}
+.app-shell{width:100vw;max-width:none;height:100svh;min-height:600px;margin:0;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#351522 0%,#160912 52%,#070407 100%);isolation:isolate}
 .library-stage{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 60%,rgba(154,55,86,.18),transparent 58%)}
 .topbar{height:74px;position:absolute;z-index:20;top:env(safe-area-inset-top);left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:8px 18px;background:linear-gradient(180deg,rgba(8,3,7,.82),rgba(8,3,7,.12))}
 .icon-button{width:42px;height:42px;border:1px solid rgba(215,198,212,.62);border-radius:50%;background:rgba(15,7,13,.75);color:#eadde8;font-size:20px;box-shadow:0 2px 12px #050205}
@@ -142,19 +142,18 @@ body{min-height:100svh;overflow:hidden}button{font:inherit}
 .book-title{pointer-events:none}
 
 
-/* Unified stage coordinate system: artwork, books and hit-zones share one box */
-.app-shell{background:#080408}
-.library-stage{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;background-image:url("assets/bookverse-empty-gothic-hall.webp");background-position:center center;background-size:100% 100%;background-repeat:no-repeat}
-.books-row,.shelf-guides{position:absolute;inset:0;width:100%;height:100%}
-.books-row{z-index:6;pointer-events:none;overflow:hidden}
-.book{position:absolute;height:48px!important;width:20px!important;min-width:20px!important;max-width:20px!important;transform:translate(-50%,-100%)!important;transform-origin:center bottom!important;pointer-events:auto;touch-action:manipulation;cursor:pointer}
-.book-title{font-size:7px!important;max-height:76%!important}
-.book-author,.book-mark{display:none!important}
-.book--cover{height:48px!important;width:34px!important;min-width:34px!important;max-width:34px!important}
-.book--stack{height:13px!important;width:36px!important;min-width:36px!important;max-width:36px!important}
-.shelf-guides{z-index:12;pointer-events:none}
+
+/* One full-width stage: no narrow 560px canvas and no competing cover backgrounds */
+html,body{width:100%;height:100%;margin:0;overflow:hidden}
+.app-shell{width:100vw!important;max-width:none!important;height:100svh;min-height:100svh;margin:0!important;background:#080408!important;overflow:hidden}
+.library-stage{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;background:#080408 url("assets/bookverse-empty-gothic-hall.webp") center center/100% 100% no-repeat!important}
+.books-row,.shelf-guides{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+.book{position:absolute;transform:translate(-50%,-100%)!important;transform-origin:center bottom!important;max-height:6.5vh!important;pointer-events:auto;touch-action:manipulation}
+.book--spine{height:5.8vh!important;width:clamp(16px,3.2vw,22px)!important;min-width:clamp(16px,3.2vw,22px)!important;max-width:clamp(16px,3.2vw,22px)!important}
+.book--cover{height:5.8vh!important;width:clamp(28px,5vw,36px)!important;min-width:clamp(28px,5vw,36px)!important;max-width:clamp(28px,5vw,36px)!important}
+.book--stack{height:1.5vh!important;width:clamp(34px,6vw,46px)!important;min-width:clamp(34px,6vw,46px)!important;max-width:clamp(34px,6vw,46px)!important}
 .shelf-zone{position:absolute;transform:translate(-50%,-100%);height:10.8%;border:1px dashed transparent;border-radius:5px;background:transparent;color:transparent;pointer-events:none}
 .shelf-zone[data-shelf="0"]{top:30.5%}.shelf-zone[data-shelf="1"]{top:42.5%}.shelf-zone[data-shelf="2"]{top:54.5%}.shelf-zone[data-shelf="3"]{top:66.5%}.shelf-zone[data-shelf="4"]{top:78.5%}.shelf-zone[data-shelf="5"]{top:90.5%}
-.shelf-zone.bay-0{left:25.5%;width:13%}.shelf-zone.bay-1{left:51%;width:26%}.shelf-zone.bay-2{left:78%;width:13%}
+.shelf-zone.bay-0{left:24%;width:17%}.shelf-zone.bay-1{left:50%;width:27%}.shelf-zone.bay-2{left:76%;width:17%}
 .shelf-guides.active{pointer-events:auto}
 .shelf-guides.active .shelf-zone{pointer-events:auto;border:1px dashed rgba(255,215,232,.95);background:rgba(116,28,62,.32);color:#fff0f6;display:flex;align-items:center;justify-content:center;text-shadow:0 1px 5px #000;font:12px 'Cormorant Garamond';box-shadow:inset 0 0 14px rgba(175,76,112,.25)}
