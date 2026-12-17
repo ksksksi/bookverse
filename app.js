@@ -4,12 +4,12 @@ const palettes=["#4b1428","#25313d","#55212b","#30233f","#713044","#263d3c","#4a
 // Six shelf ledges; books are packed from the left edge, row by row.
 const shelfLevels=[27.8,36.4,45.0,53.6,62.2,70.8];
 const shelfSlots=[
- ...Array.from({length:7},(_,i)=>18.5+i*1.85),
- ...Array.from({length:15},(_,i)=>34.8+i*1.85),
- ...Array.from({length:7},(_,i)=>67.2+i*1.85)
+ ...Array.from({length:9},(_,i)=>18.5+i*1.45),
+ ...Array.from({length:21},(_,i)=>34.8+i*1.45),
+ ...Array.from({length:9},(_,i)=>67.2+i*1.45)
 ];
 const slotsPerShelf=shelfSlots.length;
-const baySlots=[Array.from({length:7},(_,i)=>i),Array.from({length:15},(_,i)=>i+7),Array.from({length:7},(_,i)=>i+22)];
+const baySlots=[Array.from({length:9},(_,i)=>i),Array.from({length:21},(_,i)=>i+9),Array.from({length:9},(_,i)=>i+30)];
 let activeShelf="reading";
 let selectedShelfIndex=0;
 let books=JSON.parse(localStorage.getItem("bookverse-books")||"[]");
