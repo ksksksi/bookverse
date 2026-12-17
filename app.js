@@ -6,11 +6,11 @@ const palettes=["#4b1428","#25313d","#55212b","#30233f","#713044","#263d3c","#4a
 // Shelf baselines follow the actual horizontal boards in the background image.
 // Calibrated to the six visible horizontal shelf boards in the full-screen hall.
 // X values are centers of book spines, kept inside the three arch bays.
-const shelfLevels=[31.5,42.8,54.1,65.4,76.7,88.0];
+const shelfLevels=[28.5,41.5,54.5,67.5,80.5,93.5];
 const baySlots=[
- ...Array.from({length:7},(_,i)=>12.5+i*2.35),
- ...Array.from({length:10},(_,i)=>37.5+i*2.45),
- ...Array.from({length:7},(_,i)=>73+i*2.35)
+ ...Array.from({length:7},(_,i)=>47+i*1.9),
+ ...Array.from({length:10},(_,i)=>62+i*2.0),
+ ...Array.from({length:7},(_,i)=>84+i*1.9)
 ];
 const slotsPerShelf=baySlots.length;
 const bayRanges=[[0,6],[7,16],[17,23]];
