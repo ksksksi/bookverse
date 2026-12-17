@@ -39,7 +39,7 @@ body{min-height:100svh;overflow:hidden}button{font:inherit}
 @media(max-width:380px){.brand-name{font-size:24px}.book{width:clamp(19px,5.4vw,27px)}.bookcase-arch{border-width:6px}.scene-instruction{font-size:6px}}
 
 /* Approved full-scene artwork: use the uploaded illustration itself, not CSS-drawn shelves. */
-.app-shell{background:#080408 url("assets/bookverse-dark-romance.jpg") center center / 100% 100% no-repeat}
-.library-stage{background-image:url("assets/bookverse-dark-romance.jpg");background-position:center center;background-size:100% 100%;background-repeat:no-repeat}
+.app-shell{background:#080408 url("assets/bookverse-empty-gothic-hall.webp") center center / cover no-repeat}
+.library-stage{background-image:url("assets/bookverse-empty-gothic-hall.webp");background-position:center center;background-size:cover;background-repeat:no-repeat}
 .bookcase,.scene-instruction,.empty-note{display:none!important}
 .books-row{z-index:5}
