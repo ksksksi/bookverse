@@ -43,3 +43,12 @@ body{min-height:100svh;overflow:hidden}button{font:inherit}
 .library-stage{background-image:url("assets/bookverse-empty-gothic-hall.webp");background-position:center center;background-size:cover;background-repeat:no-repeat}
 .bookcase,.scene-instruction,.empty-note{display:none!important}
 .books-row{z-index:5}
+
+/* Individual collectible book spines */
+.book{width:var(--book-width,30px);background:linear-gradient(90deg,#090509 0%,rgba(255,255,255,.2) 7%,var(--book-color,#4b1428) 20%,var(--book-color,#4b1428) 78%,#10070d 100%);border:1px solid rgba(220,190,207,.72);border-radius:3px 4px 1px 1px;box-shadow:inset 4px 0 5px rgba(0,0,0,.55),inset -2px 0 3px rgba(255,255,255,.16),3px 4px 9px rgba(0,0,0,.88),0 0 3px rgba(224,190,211,.25)}
+.book:before{inset:5px 3px;border:1px solid rgba(225,198,215,.48);border-left:0;border-right:0;box-shadow:0 4px 0 rgba(0,0,0,.12),0 -4px 0 rgba(0,0,0,.12)}
+.book:after{left:5px;width:2px;background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(0,0,0,.2),rgba(255,255,255,.14))}
+.book-title{font:600 10px 'Cormorant Garamond';letter-spacing:.5px;color:#f7eaf1;text-shadow:0 1px 3px #000;max-height:76%}
+.book-author{font-size:5px;letter-spacing:.8px;color:#ead6e2}
+.book.dragging{filter:brightness(1.3);transform:translate(-50%,-100%) scale(1.08);z-index:20}
+@media(max-width:380px){.book-title{font-size:9px}}
