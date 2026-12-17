@@ -1,10 +1,11 @@
 const shelves={reading:"Читаю",want:"Хочу прочитать",read:"Прочитано",dropped:"Заброшено"};
 const shelfKeys=Object.keys(shelves);
 const palettes=["#4b1428","#25313d","#55212b","#30233f","#713044","#263d3c","#4a3027","#3d1830","#25283d","#603b32"];
-const shelfLevels=[33.3,40.5,47.5,54.7,61.8,69,76.1,83.2];
+const shelfLevels=[36.8,49.7,62.4,75.1,87.8];
 const shelfSlots=[12,17,22,27,38,43,48,53,70,75,80,85];
 const slotsPerShelf=shelfSlots.length;
 let activeShelf="reading";
+let selectedShelfIndex=0;
 let books=JSON.parse(localStorage.getItem("bookverse-books")||"[]");
 const decorations=JSON.parse(localStorage.getItem("bookverse-decorations")||"[]");
 const row=document.getElementById("booksRow"),scene=document.getElementById("shelfScene"),dialog=document.getElementById("bookDialog"),form=document.getElementById("bookForm");
@@ -32,7 +33,7 @@ function findFreePosition(status,shelfIndex=null,excludeId=null){
 function makeBook(book,index){
  const el=document.createElement("button");el.type="button";el.className="book";el.dataset.id=book.id;
  let pos=book.position;
- if(!pos||!Number.isInteger(pos.shelfIndex)||pos.shelfIndex<0||pos.shelfIndex>=shelfLevels.length||!Number.isInteger(pos.slot)||pos.slot<0||pos.slot>=slotsPerShelf){pos=findFreePosition(book.status)||positionFor(0,0);book.position=pos;save()}else{pos=positionFor(pos.shelfIndex,pos.slot);book.position=pos;}
+ if(!pos||!Number.isInteger(pos.shelfIndex)||pos.shelfIndex<0||!Number.isInteger(pos.slot)||pos.slot<0||pos.slot>=slotsPerShelf){pos=findFreePosition(book.status)||positionFor(0,0);book.position=pos;save()}else{const oldLevel=Math.max(0,Math.min(7,pos.shelfIndex));const mapped=Math.round(oldLevel*4/7);pos=positionFor(mapped,pos.slot);book.position=pos;}
  el.style.left=pos.x+"%";el.style.top=pos.y+"%";el.style.bottom="auto";el.style.zIndex=String(10+(book.stackIndex||0));el.classList.add("book--"+(book.displayMode||"spine"));if(book.displayMode==="stack")el.style.transform="translate(-50%,-100%) translateY(-"+((book.stackIndex||0)*8)+"px)";
  const h=38,w=19;
  el.style.setProperty("--height",h+"px");el.style.setProperty("--book-color",book.color||palettes[index%palettes.length]);el.style.width=w+"px";
@@ -118,9 +119,10 @@ function openDialog(){dialog.showModal();document.getElementById("bookName").foc
 document.getElementById("closeDialog").addEventListener("click",()=>dialog.close());
 document.getElementById("closeDetail").addEventListener("click",()=>detailDialog.close());
 document.getElementById("addDecoration").addEventListener("click",addDecoration);
-document.getElementById("addBook").addEventListener("click",()=>{document.getElementById("bookStatus").value=activeShelf;openDialog()});
+document.getElementById("addBook").addEventListener("click",()=>{document.getElementById("shelfGuides").classList.add("active");notify("Выбери подсвеченную полку")});
+document.querySelectorAll(".shelf-zone").forEach(el=>el.addEventListener("click",()=>{selectedShelfIndex=Number(el.dataset.shelf);document.getElementById("shelfGuides").classList.remove("active");document.getElementById("bookStatus").value=activeShelf;openDialog()}));
 const fileInput=document.getElementById("bookFile");fileInput.addEventListener("change",()=>{const f=fileInput.files[0];document.getElementById("fileNote").textContent=f?f.name+" · "+(f.size/1024/1024).toFixed(1)+" МБ":"Файл сохранится в этом браузере на твоём устройстве."});
-form.addEventListener("submit",async e=>{e.preventDefault();const title=document.getElementById("bookName").value.trim();if(!title)return;const status=document.getElementById("bookStatus").value,file=fileInput.files[0],id=String(Date.now())+Math.random();const position=findFreePosition(status);if(!position){notify("В этой подборке закончились свободные места. Переставь книги или выбери другой раздел.");return}const book={id,title,author:document.getElementById("bookAuthor").value.trim(),status,position,color:palettes[books.length%palettes.length],height:56+(books.length*7)%17,width:14+(books.length*3)%7,fileName:file?.name||"",fileType:file?.type||""};if(file){try{await storeFile(id,file)}catch{notify("Не удалось сохранить файл. Проверь свободное место в браузере.");return}}books.push(book);activeShelf=status;save();render();form.reset();document.getElementById("fileNote").textContent="Файл сохранится в этом браузере на твоём устройстве.";dialog.close();notify(file?"Книга и файл добавлены":"Книга добавлена на полку")});
+form.addEventListener("submit",async e=>{e.preventDefault();const title=document.getElementById("bookName").value.trim();if(!title)return;const status=document.getElementById("bookStatus").value,file=fileInput.files[0],id=String(Date.now())+Math.random();const position=findFreePosition(status,selectedShelfIndex);if(!position){notify("На выбранной полке нет свободного места. Выбери другую.");return}const book={id,title,author:document.getElementById("bookAuthor").value.trim(),status,position,color:palettes[books.length%palettes.length],height:56+(books.length*7)%17,width:14+(books.length*3)%7,fileName:file?.name||"",fileType:file?.type||""};if(file){try{await storeFile(id,file)}catch{notify("Не удалось сохранить файл. Проверь свободное место в браузере.");return}}books.push(book);activeShelf=status;save();render();form.reset();document.getElementById("fileNote").textContent="Файл сохранится в этом браузере на твоём устройстве.";dialog.close();notify(file?"Книга и файл добавлены":"Книга добавлена на полку")});
 document.getElementById("bookStatus").value=activeShelf;
 // Empty shelf taps do nothing; use the explicit Add Book control.
 let touchX=0;scene.addEventListener("touchstart",e=>{if(e.target.closest(".book"))return;touchX=e.changedTouches[0].screenX},{passive:true});scene.addEventListener("touchend",e=>{if(e.target.closest(".book"))return;const d=e.changedTouches[0].screenX-touchX;if(Math.abs(d)<65)return;const i=shelfKeys.indexOf(activeShelf);activeShelf=shelfKeys[(i+(d<0?1:3))%4];render()},{passive:true});
