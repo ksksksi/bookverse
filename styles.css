@@ -167,3 +167,23 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden}
 .book--cover{height:54px!important;width:38px!important;min-width:38px!important;max-width:38px!important}
 .book--stack{height:18px!important;width:42px!important;min-width:42px!important;max-width:42px!important}
 .shelf-guides{display:none!important;pointer-events:none!important}
+
+
+/* Final fixed shelf grid: books rest on the shelf edge and never drift */
+.book{
+ height:5.2vh!important;
+ max-height:5.2vh!important;
+ width:16px!important;
+ min-width:16px!important;
+ max-width:16px!important;
+ transform:translate(-50%,-100%)!important;
+ transform-origin:center bottom!important;
+ transition:none!important;
+ touch-action:manipulation!important;
+ cursor:pointer!important;
+}
+.book--spine{height:5.2vh!important;width:16px!important;min-width:16px!important;max-width:16px!important}
+.book--cover{height:5.2vh!important;width:25px!important;min-width:25px!important;max-width:25px!important}
+.book--stack{height:1.6vh!important;width:27px!important;min-width:27px!important;max-width:27px!important;transform:translate(-50%,-100%)!important}
+.book.dragging,.book:active{transform:translate(-50%,-100%)!important;filter:none!important}
+.book-title{font-size:6px!important}
