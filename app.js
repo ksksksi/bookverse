@@ -1,8 +1,8 @@
 const shelves={reading:"Читаю",want:"Хочу прочитать",read:"Прочитано",dropped:"Заброшено"};
 const shelfKeys=Object.keys(shelves);
 const palettes=["#4b1428","#25313d","#55212b","#30233f","#713044","#263d3c","#4a3027","#3d1830","#25283d","#603b32"];
-const shelfLevels=[44,52,60,68,76,84];
-const shelfSlots=[18,25,32,39,45,51,57,63,70,77,84];
+const shelfLevels=[28,37,46,55,64,73];
+const shelfSlots=[84,77,70,63,57,51,45,39,32,25,18];
 const slotsPerShelf=shelfSlots.length;
 const baySlots=[Array.from({length:3},(_,i)=>i),Array.from({length:5},(_,i)=>i+3),Array.from({length:3},(_,i)=>i+8)];
 let activeShelf="reading";
