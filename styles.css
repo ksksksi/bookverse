@@ -57,3 +57,14 @@ h1{font:500 clamp(38px,10vw,50px)/.98 'Cormorant Garamond',serif;margin:9px 0 4p
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media(min-width:500px){.library-heading{padding-top:24px}.empty-note{top:40%}}
 @media(max-width:380px){.app-shell{padding-left:12px;padding-right:12px}.brand-name{letter-spacing:3px}.empty-note strong{font-size:21px}.bottom-nav{padding-left:10px;padding-right:10px}.bottom-item{min-width:48px}}
+
+/* Interactive objects placed directly on the illustrated shelves */
+.books-row{position:absolute;inset:0;width:100%;height:100%;left:0;right:0;bottom:auto;display:block;overflow:visible;padding:0;background:none;z-index:2}
+.book{position:absolute;left:0;top:0;display:flex;flex:initial;width:clamp(23px,6.4vw,36px);min-width:20px;max-width:38px;height:var(--height,110px);padding:0;transform:translate(-50%,-100%);transform-origin:bottom center;border-radius:3px 4px 1px 1px;border:1px solid rgba(222,210,226,.58);box-shadow:inset 4px 0 5px rgba(0,0,0,.42),inset -2px 0 3px rgba(255,255,255,.12),2px 3px 9px rgba(0,0,0,.72);touch-action:none;cursor:grab;z-index:3}
+.book.dragging{cursor:grabbing;z-index:8;filter:brightness(1.2);box-shadow:0 8px 22px rgba(0,0,0,.8),0 0 12px rgba(218,180,205,.38)}
+.book:nth-child(3n),.book:nth-child(4n){transform:translate(-50%,-100%)}
+.book-title{max-width:75%;font-size:10px;pointer-events:none}
+.book-author{pointer-events:none}
+.empty-note{display:none!important}
+.swipe-hint{pointer-events:none}
+@media(max-width:380px){.book{width:clamp(21px,6vw,27px)}}
