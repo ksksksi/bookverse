@@ -425,3 +425,106 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden}
   #bookDialog .flower-tl,#bookDialog .flower-tr{top:7px}
   #bookDialog .flower-bl,#bookDialog .flower-br{bottom:7px}
 }
+
+
+/* v47 — full illustrated-page treatment shared by both library dialogs */
+.book-dialog{
+  width:min(92vw,460px);
+  max-width:460px;
+  padding:clamp(24px,6vw,34px) clamp(22px,6vw,32px) 28px;
+  border:1px solid rgba(198,164,185,.92);
+  border-radius:3px;
+  outline:1px solid rgba(198,164,185,.38);
+  outline-offset:-6px;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(111,38,65,.34),transparent 42%),
+    radial-gradient(ellipse at 0% 100%,rgba(90,26,52,.20),transparent 36%),
+    radial-gradient(ellipse at 100% 100%,rgba(90,26,52,.18),transparent 36%),
+    linear-gradient(150deg,#2a111f 0%,#1b0b15 48%,#10070d 100%);
+  box-shadow:0 28px 90px rgba(0,0,0,.92),inset 0 0 0 1px rgba(242,218,234,.09),inset 0 0 0 10px rgba(111,65,87,.055),inset 0 0 48px rgba(104,34,61,.19);
+}
+.book-dialog::before{
+  content:"✧ ─────────────── ❦ ─────────────── ✧";
+  display:block;height:auto;margin:-7px 0 18px;
+  background:none;color:#c6a9bc;text-align:center;
+  font:12px Georgia,serif;letter-spacing:2px;opacity:.9;
+}
+.book-dialog::after{
+  content:"❧  ✦  ❧";
+  display:block;width:auto;margin:18px auto -12px;
+  color:#c9a9bd;font:17px Georgia,serif;letter-spacing:8px;
+  text-shadow:0 0 14px rgba(202,157,184,.35);
+}
+.book-dialog .dialog-flower{
+  position:absolute;z-index:3;pointer-events:none;
+  color:#d5b9cb;font:30px/1 Georgia,serif;
+  opacity:.86;text-shadow:0 0 10px rgba(205,167,190,.48),0 2px 8px #080408;
+}
+.book-dialog .flower-tl{top:8px;left:9px;transform:rotate(-35deg)}
+.book-dialog .flower-tr{top:8px;right:9px;transform:scaleX(-1) rotate(-35deg)}
+.book-dialog .flower-bl{bottom:8px;left:9px;transform:scaleY(-1) rotate(-35deg)}
+.book-dialog .flower-br{bottom:8px;right:9px;transform:scale(-1) rotate(-35deg)}
+.book-dialog .dialog-top{position:relative;z-index:4;margin-bottom:8px}
+.book-dialog .eyebrow{font-size:9px;letter-spacing:3.6px;color:#d4bdcc}
+.book-dialog h2{
+  margin:13px 0 5px;
+  font-family:"Cormorant Garamond",Georgia,serif;
+  font-size:clamp(34px,9vw,43px);font-style:italic;font-weight:500;
+  letter-spacing:.2px;text-shadow:0 2px 18px rgba(0,0,0,.8),0 0 18px rgba(173,112,147,.2);
+}
+.book-dialog .dialog-description{
+  margin:4px 0 23px;color:#d0b8c8;
+  font-family:Georgia,serif;font-size:12px;letter-spacing:1.5px;
+}
+.book-dialog label{
+  margin:16px 0 0;color:#e0cbd8;
+  font-family:Georgia,serif;font-size:10px;letter-spacing:1.55px;
+}
+.book-dialog input:not([type=file]),.book-dialog select{
+  height:46px;margin-top:8px;padding:0 14px;
+  border:1px solid rgba(190,148,174,.58);border-radius:5px;
+  background:linear-gradient(180deg,rgba(8,4,9,.8),rgba(35,13,25,.82));
+  color:#f7eaf2;font-size:13px;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.035),0 3px 12px rgba(0,0,0,.18);
+}
+.book-dialog input[type=file]{
+  padding:12px;border:1px dashed rgba(196,158,181,.78);
+  border-radius:7px;background:rgba(7,3,8,.52);
+}
+.book-dialog input[type=file]::file-selector-button{
+  padding:10px 15px;border:1px solid #b994aa;border-radius:20px;
+  background:linear-gradient(135deg,#54243a,#29101e);
+  color:#f7e8f0;font:12px Georgia,serif;
+}
+.book-dialog .primary-button{
+  margin-top:25px;padding:16px 18px;border:1px solid #d2b2c5;
+  border-radius:4px;background:
+   linear-gradient(180deg,rgba(255,255,255,.08),transparent 35%),
+   linear-gradient(105deg,#391324,#742c49 48%,#35101f);
+  color:#fff1f7;font:14px Georgia,serif;letter-spacing:1.1px;text-transform:none;
+  box-shadow:0 8px 25px rgba(0,0,0,.5),inset 0 0 0 3px rgba(235,202,223,.08),0 0 18px rgba(130,56,89,.2);
+}
+.detail-dialog{padding-top:clamp(24px,6vw,34px)}
+.detail-dialog h2{overflow-wrap:anywhere}
+.detail-dialog .detail-actions{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px;
+}
+.detail-dialog .detail-action{
+  min-height:54px;padding:12px 10px;border:1px solid rgba(195,153,179,.62);
+  border-radius:5px;background:
+   linear-gradient(135deg,rgba(255,255,255,.055),transparent 45%),
+   linear-gradient(145deg,#321526,#190b14);
+  color:#f0dce8;font:13px Georgia,serif;
+  box-shadow:inset 0 0 0 2px rgba(226,191,213,.035),0 5px 13px rgba(0,0,0,.24);
+}
+.detail-dialog .detail-action:active{background:linear-gradient(145deg,#65304a,#2a1020);border-color:#e0c2d4}
+.detail-dialog .detail-actions .remove-question,
+.detail-dialog .detail-actions .placement-hint{grid-column:1/-1}
+.detail-dialog .detail-actions .placement-hint{margin:8px 0 0;text-align:center;color:#c8a9bb;font:italic 13px Georgia,serif}
+.detail-dialog .detail-file,.detail-dialog .placement-hint{color:#c7afbe;text-align:center;font:13px Georgia,serif}
+@media(max-width:480px){
+ .book-dialog{width:92vw;max-height:86svh}
+ .book-dialog .dialog-flower{font-size:25px}
+ .detail-dialog .detail-actions{gap:8px}
+ .detail-dialog .detail-action{min-height:50px;font-size:12px}
+}
