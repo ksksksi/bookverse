@@ -187,3 +187,30 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden}
 .book--stack{height:1.6vh!important;width:27px!important;min-width:27px!important;max-width:27px!important;transform:translate(-50%,-100%)!important}
 .book.dragging,.book:active{transform:translate(-50%,-100%)!important;filter:none!important}
 .book-title{font-size:6px!important}
+
+
+/* Books may occupy only the six shelf rows inside each of the three marked bays */
+.book{
+ height:4.7vh!important;
+ max-height:4.7vh!important;
+ width:14px!important;
+ min-width:14px!important;
+ max-width:14px!important;
+ transform:translate(-50%,-100%)!important;
+ transform-origin:center bottom!important;
+ overflow:hidden!important;
+}
+.book--spine{height:4.7vh!important;width:14px!important;min-width:14px!important;max-width:14px!important}
+.book--cover{height:4.7vh!important;width:24px!important;min-width:24px!important;max-width:24px!important}
+.book--stack{height:1.35vh!important;width:28px!important;min-width:28px!important;max-width:28px!important;transform:translate(-50%,-100%)!important}
+.book.dragging,.book:active{transform:translate(-50%,-100%)!important}
+.shelf-zone[data-shelf="0"]{top:40.5%}
+.shelf-zone[data-shelf="1"]{top:48%}
+.shelf-zone[data-shelf="2"]{top:55.5%}
+.shelf-zone[data-shelf="3"]{top:63%}
+.shelf-zone[data-shelf="4"]{top:70.5%}
+.shelf-zone[data-shelf="5"]{top:78%}
+.shelf-zone{height:5.5%;width:20%;transform:translate(-50%,-100%)}
+.shelf-zone.bay-0{left:34%;width:19%}
+.shelf-zone.bay-1{left:58%;width:24%}
+.shelf-zone.bay-2{left:84.5%;width:19%}
