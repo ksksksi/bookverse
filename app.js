@@ -7,7 +7,7 @@ const palettes=["#4b1428","#25313d","#55212b","#30233f","#713044","#263d3c","#4a
 // Calibrated to the six visible horizontal shelf boards in the full-screen hall.
 // X values are centers of book spines, kept inside the three arch bays.
 // Baselines match the six actual shelf boards in the full-screen background.
-const shelfLevels=[40.5,48,55.5,63,70.5,78];
+const shelfLevels=[26,32.5,39,45.5,52,58.5];
 // Three usable bays: fill from the left edge of the first bay, then continue
 // through the middle and right bays. Centers are evenly spaced to avoid overlap.
 const baySlots=[
