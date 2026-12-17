@@ -9,6 +9,16 @@ let activeShelf="reading";
 let selectedShelfIndex=0;
 let books=JSON.parse(localStorage.getItem("bookverse-books")||"[]");
 const decorations=JSON.parse(localStorage.getItem("bookverse-decorations")||"[]");
+// Personal one-time reset: only runs when the owner opens the explicit reset link.
+if(new URLSearchParams(location.search).has("reset-library")){
+ books=[];
+ decorations.length=0;
+ localStorage.removeItem("bookverse-books");
+ localStorage.removeItem("bookverse-decorations");
+ const cleanUrl=new URL(location.href);cleanUrl.searchParams.delete("reset-library");cleanUrl.searchParams.set("v","32");
+ history.replaceState(null,"",cleanUrl.pathname+cleanUrl.search+cleanUrl.hash);
+ try{const req=indexedDB.open("BookverseFiles",1);req.onsuccess=()=>{const db=req.result;if(db.objectStoreNames.contains("books")){const tx=db.transaction("books","readwrite");tx.objectStore("books").clear();tx.oncomplete=()=>db.close()}else db.close()}}catch{}
+}
 const row=document.getElementById("booksRow"),scene=document.getElementById("shelfScene"),dialog=document.getElementById("bookDialog"),form=document.getElementById("bookForm");
 const detailDialog=document.getElementById("detailDialog");
 let pendingMove=null,selectedBookId=null;
@@ -28,8 +38,11 @@ function resolvePosition(item){
   const anchor=books.find(b=>b.id===item.anchorId)||decorations.find(d=>d.id===item.anchorId);
   if(anchor?.position){
    const p=normalizedPosition(anchor.position);
-   const dx=item.relation==="left"?-4:item.relation==="right"?4:0;
-   return{x:Math.max(8,Math.min(92,p.x+dx)),y:p.y,shelfIndex:p.shelfIndex,slot:p.slot};
+   const bayIndex=p.slot<5?0:p.slot<10?1:2;
+   const bay=baySlots[bayIndex];
+   const offset=item.relation==="left"?-1:item.relation==="right"?1:0;
+   const targetSlot=Math.max(bay[0],Math.min(bay[bay.length-1],p.slot+offset));
+   return positionFor(p.shelfIndex,targetSlot);
   }
  }
  return normalizedPosition(item.position);
