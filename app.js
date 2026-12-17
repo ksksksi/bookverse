@@ -1,8 +1,9 @@
 const shelves={reading:"Читаю",want:"Хочу прочитать",read:"Прочитано",dropped:"Заброшено"};
 const shelfKeys=Object.keys(shelves);
 const palettes=["#4b1428","#25313d","#55212b","#30233f","#713044","#263d3c","#4a3027","#3d1830","#25283d","#603b32"];
-const shelfLevels=[24,31,38,45,52,59,66,73];
-const slotsPerShelf=10;
+const shelfLevels=[25,31,37,43,49,55];
+const shelfSlots=[8,12,16,20,24,28,36,42,48,54,60,64,72,76,80,84,88,92];
+const slotsPerShelf=shelfSlots.length;
 let activeShelf="reading";
 let books=JSON.parse(localStorage.getItem("bookverse-books")||"[]");
 const decorations=JSON.parse(localStorage.getItem("bookverse-decorations")||"[]");
@@ -14,7 +15,7 @@ function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open
 async function storeFile(id,file){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction("books","readwrite");tx.objectStore("books").put(file,id);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}})}
 async function getFile(id){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction("books");const q=tx.objectStore("books").get(id);q.onsuccess=()=>{db.close();resolve(q.result||null)};q.onerror=()=>{db.close();reject(q.error)}})}
 async function deleteFile(id){try{const db=await openDB();await new Promise((resolve,reject)=>{const tx=db.transaction("books","readwrite");tx.objectStore("books").delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close()}catch{}}
-function positionFor(shelfIndex,slot){return{x:8+slot*9.3,y:shelfLevels[shelfIndex],shelfIndex,slot}}
+function positionFor(shelfIndex,slot){return{x:shelfSlots[slot],y:shelfLevels[shelfIndex],shelfIndex,slot}}
 function defaultPosition(index){return findFreePosition(activeShelf) || positionFor(0,0)}
 function findFreePosition(status,shelfIndex=null,excludeId=null){
  const levels=shelfIndex===null?[0,1,2,3,4,5,6,7]:[shelfIndex];
@@ -27,7 +28,7 @@ function findFreePosition(status,shelfIndex=null,excludeId=null){
 function makeBook(book,index){
  const el=document.createElement("button");el.type="button";el.className="book";el.dataset.id=book.id;
  let pos=book.position;
- if(!pos||!Number.isInteger(pos.shelfIndex)||!Number.isInteger(pos.slot)){pos=defaultPosition(index);book.position=pos;save()}
+ if(!pos||!Number.isInteger(pos.shelfIndex)||pos.shelfIndex<0||pos.shelfIndex>=shelfLevels.length||!Number.isInteger(pos.slot)||pos.slot<0||pos.slot>=slotsPerShelf){pos=findFreePosition(book.status)||positionFor(0,0);book.position=pos;save()}else{pos=positionFor(pos.shelfIndex,pos.slot);book.position=pos;}
  el.style.left=pos.x+"%";el.style.top=pos.y+"%";el.classList.add("book--"+(book.displayMode||"spine"));
  const h=38,w=11;
  el.style.setProperty("--height",h+"px");el.style.setProperty("--book-color",book.color||palettes[index%palettes.length]);el.style.width=w+"px";
@@ -50,7 +51,7 @@ function makeDecoration(item,index){
 function addDecoration(){
  const choices=[["🌹","Роза"],["🕯️","Свеча"],["🗿","Статуэтка"],["⌛","Песочные часы"],["🦋","Бабочка"],["🔮","Хрустальный шар"],["📜","Свиток"],["🗝️","Ключ"]];
  const actions=document.getElementById("detailActions");actions.innerHTML="";document.getElementById("detailTitle").textContent="Украшения для полки";document.getElementById("detailAuthor").textContent="Выбери предмет для своей библиотеки";document.getElementById("detailFile").textContent="";
- choices.forEach(([symbol,label])=>{const btn=document.createElement("button");btn.className="detail-action";btn.textContent=symbol+"  "+label;btn.onclick=()=>{const occupied=decorations.filter(d=>d.status===activeShelf).length;const pos=positionFor(7,Math.min(9,occupied));decorations.push({id:String(Date.now())+Math.random(),status:activeShelf,x:pos.x,y:pos.y,shelfIndex:7,slot:pos.slot,symbol,label});localStorage.setItem("bookverse-decorations",JSON.stringify(decorations));detailDialog.close();render();notify(label+" добавлена на полку")};actions.appendChild(btn)});
+ choices.forEach(([symbol,label])=>{const btn=document.createElement("button");btn.className="detail-action";btn.textContent=symbol+"  "+label;btn.onclick=()=>{const occupied=decorations.filter(d=>d.status===activeShelf).length;const pos=positionFor(5,Math.min(slotsPerShelf-1,occupied));decorations.push({id:String(Date.now())+Math.random(),status:activeShelf,x:pos.x,y:pos.y,shelfIndex:5,slot:pos.slot,symbol,label});localStorage.setItem("bookverse-decorations",JSON.stringify(decorations));detailDialog.close();render();notify(label+" добавлена на полку")};actions.appendChild(btn)});
  detailDialog.showModal();
 }
 async function openBookDetails(id){
