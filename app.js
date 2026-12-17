@@ -1,8 +1,8 @@
 const shelves={reading:"Читаю",want:"Хочу прочитать",read:"Прочитано",dropped:"Заброшено"};
 const shelfKeys=Object.keys(shelves);
 const palettes=["#4b1428","#25313d","#55212b","#30233f","#713044","#263d3c","#4a3027","#3d1830","#25283d","#603b32"];
-const shelfLevels=[23.5,29.2,34.9,40.6,46.3,52,57.7,63.4];
-const shelfSlots=[8,15,22,29,40,47,54,61,71,78,85,92];
+const shelfLevels=[25.8,32.2,38.6,45,51.4,57.8,64.2,70.6];
+const shelfSlots=[12,17,22,27,38,43,48,53,70,75,80,85];
 const slotsPerShelf=shelfSlots.length;
 let activeShelf="reading";
 let books=JSON.parse(localStorage.getItem("bookverse-books")||"[]");
@@ -33,8 +33,8 @@ function makeBook(book,index){
  const el=document.createElement("button");el.type="button";el.className="book";el.dataset.id=book.id;
  let pos=book.position;
  if(!pos||!Number.isInteger(pos.shelfIndex)||pos.shelfIndex<0||pos.shelfIndex>=shelfLevels.length||!Number.isInteger(pos.slot)||pos.slot<0||pos.slot>=slotsPerShelf){pos=findFreePosition(book.status)||positionFor(0,0);book.position=pos;save()}else{pos=positionFor(pos.shelfIndex,pos.slot);book.position=pos;}
- el.style.left=pos.x+"%";el.style.top=pos.y+"%";el.style.zIndex=String(10+(book.stackIndex||0));el.classList.add("book--"+(book.displayMode||"spine"));if(book.displayMode==="stack")el.style.transform="translate(-50%,-100%) translateY(-"+((book.stackIndex||0)*8)+"px)";
- const h=46,w=18;
+ el.style.left=pos.x+"%";el.style.top=pos.y+"%";el.style.bottom="auto";el.style.zIndex=String(10+(book.stackIndex||0));el.classList.add("book--"+(book.displayMode||"spine"));if(book.displayMode==="stack")el.style.transform="translate(-50%,-100%) translateY(-"+((book.stackIndex||0)*8)+"px)";
+ const h=64,w=22;
  el.style.setProperty("--height",h+"px");el.style.setProperty("--book-color",book.color||palettes[index%palettes.length]);el.style.width=w+"px";
  el.innerHTML='<span class="book-title"></span><span class="book-author"></span><span class="book-mark">✧</span>';
  el.querySelector(".book-title").textContent=book.title;el.setAttribute("aria-label",book.title);
