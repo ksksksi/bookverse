@@ -3,7 +3,7 @@ const palettes=["#512333","#263b3b","#573b28","#332b49","#703b32","#26364a","#59
 
 // Координаты опорных поверхностей полок на иллюстрации (в процентах высоты сцены).
 // Книги ставятся основанием на полку, а не в произвольные вертикальные ряды.
-const shelfLevels=[56,70,84,97];
+const shelfLevels=[50,61,72,82];
 let activeShelf="reading";
 let books=JSON.parse(localStorage.getItem("bookverse-books")||"[]");
 const row=document.getElementById("booksRow"),empty=document.getElementById("emptyNote"),scene=document.getElementById("shelfScene"),dialog=document.getElementById("bookDialog"),form=document.getElementById("bookForm");
