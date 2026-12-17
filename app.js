@@ -82,7 +82,6 @@ function notify(message){
 }
 function openDialog(){dialog.showModal();document.getElementById("bookName").focus()}
 document.querySelectorAll(".shelf-tab").forEach(tab=>tab.addEventListener("click",()=>{activeShelf=tab.dataset.shelf;render()}));
-document.getElementById("addBookButton").addEventListener("click",openDialog);
 
 document.getElementById("closeDialog").addEventListener("click",()=>dialog.close());
 form.addEventListener("submit",event=>{
