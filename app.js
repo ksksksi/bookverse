@@ -82,6 +82,14 @@ function makeBook(book,index){
 }
 function arrangeBooks(status){
  const items=books.filter(b=>b.status===status);
+ if(!items.length)return;
+ // Keep saved coordinates stable between renders and page reloads.
+ // Reflow only when a newly added book has no valid saved slot.
+ const needsLayout=items.some(b=>!b.position||
+  !Number.isInteger(b.position.shelfIndex)||b.position.shelfIndex<0||
+  b.position.shelfIndex>=shelfLevels.length||
+  !Number.isInteger(b.position.slot)||b.position.slot<0||b.position.slot>=slotsPerShelf);
+ if(!needsLayout)return;
  const groups=[];
  const seen=new Map();
  items.forEach((b,index)=>{
@@ -92,7 +100,6 @@ function arrangeBooks(status){
   }else groups.push({key:"single-"+b.id,items:[b],first:index});
  });
  groups.sort((a,b)=>a.first-b.first);
- // Keep each series together and sort its volumes numerically.
  let cursor=0;
  groups.forEach(group=>{
   group.items.sort((a,b)=>(Number(a.part)||999)-(Number(b.part)||999));
@@ -190,7 +197,7 @@ document.getElementById("addDecoration").addEventListener("click",addDecoration)
 document.getElementById("addBook").addEventListener("click",()=>{openDialog()});
 
 const fileInput=document.getElementById("bookFile");fileInput.addEventListener("change",()=>{const f=fileInput.files[0];document.getElementById("fileNote").textContent=f?f.name+" · "+(f.size/1024/1024).toFixed(1)+" МБ":"Файл сохранится в этом браузере на твоём устройстве."});
-form.addEventListener("submit",async e=>{e.preventDefault();const title=document.getElementById("bookName").value.trim();if(!title)return;const status=document.getElementById("bookStatus").value,file=fileInput.files[0],id=String(Date.now())+Math.random();const book={id,title,author:document.getElementById("bookAuthor").value.trim(),status,position:positionFor(0,0),series:document.getElementById("bookSeries").value.trim(),part:Number(document.getElementById("bookPart").value)||0,displayMode:document.getElementById("bookDisplay").value||"spine",color:palettes[books.length%palettes.length],fileName:file?.name||"",fileType:file?.type||""};if(file){try{await storeFile(id,file)}catch{notify("Не удалось сохранить файл. Проверь свободное место в браузере.");return}}books.push(book);activeShelf=status;save();render();form.reset();document.getElementById("fileNote").textContent="Файл сохранится в этом браузере на твоём устройстве.";dialog.close();notify(file?"Книга и файл добавлены":"Книга добавлена на полку")});
+form.addEventListener("submit",async e=>{e.preventDefault();const title=document.getElementById("bookName").value.trim();if(!title)return;const status=document.getElementById("bookStatus").value,file=fileInput.files[0],id=String(Date.now())+Math.random();const book={id,title,author:document.getElementById("bookAuthor").value.trim(),status,position:null,series:document.getElementById("bookSeries").value.trim(),part:Number(document.getElementById("bookPart").value)||0,displayMode:document.getElementById("bookDisplay").value||"spine",color:palettes[books.length%palettes.length],fileName:file?.name||"",fileType:file?.type||""};if(file){try{await storeFile(id,file)}catch{notify("Не удалось сохранить файл. Проверь свободное место в браузере.");return}}books.push(book);activeShelf=status;save();render();form.reset();document.getElementById("fileNote").textContent="Файл сохранится в этом браузере на твоём устройстве.";dialog.close();notify(file?"Книга и файл добавлены":"Книга добавлена на полку")});
 document.getElementById("bookStatus").value=activeShelf;
 // Empty shelf taps do nothing; use the explicit Add Book control.
 let touchX=0;let swipeEligible=false;scene.addEventListener("touchstart",e=>{swipeEligible=e.touches.length===1&&!e.target.closest("button,dialog,input,select");if(!swipeEligible)return;touchX=e.touches[0].screenX},{passive:true});scene.addEventListener("touchend",e=>{if(!swipeEligible||e.changedTouches.length!==1||e.touches.length>0){swipeEligible=false;return}const d=e.changedTouches[0].screenX-touchX;swipeEligible=false;if(Math.abs(d)<65)return;const i=shelfKeys.indexOf(activeShelf);activeShelf=shelfKeys[(i+(d<0?1:3))%4];render()},{passive:true});scene.addEventListener("touchcancel",()=>{swipeEligible=false},{passive:true});
