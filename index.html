@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#10070d">
 <meta name="description" content="Bookverse — твоя библиотека миров">
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="styles.css?v=26">
+<link rel="stylesheet" href="styles.css?v=27">
 <title>Bookverse — твоя библиотека миров</title>
 </head>
 <body>
@@ -20,6 +20,9 @@
 <h2>Новая история</h2><p class="dialog-description">Добавь книгу на свою полку</p>
 <label>Название книги<input id="bookName" placeholder="Например, Алые письма" required maxlength="70"></label>
 <label>Автор<input id="bookAuthor" placeholder="Имя автора" maxlength="60"></label>
+<label>Серия / цикл (необязательно)<input id="bookSeries" placeholder="Например, название цикла" maxlength="70"></label>
+<label>Номер книги в цикле<input id="bookPart" type="number" min="1" max="99" placeholder="Например, 1"></label>
+<label>Как поставить книгу<select id="bookDisplay"><option value="spine">Корешком вперёд</option><option value="cover">Обложкой вперёд</option><option value="stack">Лёжа</option></select></label>
 <label>Файл книги (EPUB, PDF, TXT и другие)<input id="bookFile" type="file" accept=".epub,.pdf,.txt,.fb2,.mobi,.azw,.azw3,.doc,.docx,application/pdf,text/plain" /></label>
 <p class="file-note" id="fileNote">Файл сохранится в этом браузере на твоём устройстве.</p>
 <label>Раздел<select id="bookStatus"><option value="reading">Читаю</option><option value="want">Хочу прочитать</option><option value="read">Прочитано</option><option value="dropped">Заброшено</option></select></label>
@@ -27,5 +30,5 @@
 </form></dialog>
 <dialog class="book-dialog detail-dialog" id="detailDialog"><div class="dialog-top"><span class="eyebrow">BOOKVERSE · КНИГА</span><button type="button" class="close-button" id="closeDetail" aria-label="Закрыть">×</button></div><h2 id="detailTitle"></h2><p class="dialog-description" id="detailAuthor"></p><p class="detail-file" id="detailFile"></p><div class="detail-actions" id="detailActions"></div><p class="placement-hint">Размещение и вид книги можно изменить в любой момент.</p><div class="collection-picker" id="collectionPicker" hidden><p>В какую подборку добавить книгу?</p><div id="collectionChoices"></div></div></dialog>
 <div class="toast" id="toast" role="status"></div>
-<script src="app.js?v=26"></script>
+<script src="app.js?v=27"></script>
 </body></html>
