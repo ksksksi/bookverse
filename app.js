@@ -1,7 +1,7 @@
 const shelves={reading:"Читаю",want:"Хочу прочитать",read:"Прочитано",dropped:"Заброшено"};
 const shelfKeys=Object.keys(shelves);
 const palettes=["#4b1428","#25313d","#55212b","#30233f","#713044","#263d3c","#4a3027","#3d1830","#25283d","#603b32"];
-const shelfLevels=[28,36,44,52];
+const shelfLevels=[28,43,58,73,88];
 let activeShelf="reading";
 let books=JSON.parse(localStorage.getItem("bookverse-books")||"[]");
 const row=document.getElementById("booksRow"),scene=document.getElementById("shelfScene"),dialog=document.getElementById("bookDialog"),form=document.getElementById("bookForm");
@@ -12,7 +12,7 @@ function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open
 async function storeFile(id,file){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction("books","readwrite");tx.objectStore("books").put(file,id);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}})}
 async function getFile(id){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction("books");const q=tx.objectStore("books").get(id);q.onsuccess=()=>{db.close();resolve(q.result||null)};q.onerror=()=>{db.close();reject(q.error)}})}
 async function deleteFile(id){try{const db=await openDB();await new Promise((resolve,reject)=>{const tx=db.transaction("books","readwrite");tx.objectStore("books").delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close()}catch{}}
-function defaultPosition(index){const perShelf=7,shelfIndex=Math.floor(index/perShelf)%shelfLevels.length,slot=index%perShelf;return{x:12+slot*12.5,y:shelfLevels[shelfIndex],shelfIndex}}
+function defaultPosition(index){const perShelf=8,shelfIndex=Math.floor(index/perShelf)%shelfLevels.length,slot=index%perShelf;return{x:9+slot*11.7,y:shelfLevels[shelfIndex],shelfIndex,slot}}
 function nearestShelf(y){return shelfLevels.reduce((best,value,index)=>Math.abs(value-y)<Math.abs(shelfLevels[best]-y)?index:best,0)}
 function showConfirm(position,book,element,oldPosition){
  pendingMove={book,position,oldPosition,element};let bar=document.getElementById("moveConfirm");
@@ -23,7 +23,7 @@ function showConfirm(position,book,element,oldPosition){
 }
 function makeBook(book,index){
  const el=document.createElement("button");el.type="button";el.className="book";el.dataset.id=book.id;
- const pos=book.position||defaultPosition(index);el.style.left=pos.x+"%";el.style.top=pos.y+"%";
+ const pos=book.position||defaultPosition(index);el.style.left=pos.x+"%";el.style.top=pos.y+"%";el.classList.add("book--"+(book.displayMode||"spine"));
  const originalHeight=book.height||Math.round(54+(index*7+book.title.length*3)%19),originalWidth=book.width||Math.round(14+(index*3)%7);
  const h=Math.max(28,Math.round(originalHeight*0.5)),w=Math.max(8,Math.round(originalWidth*0.5));
  el.style.setProperty("--height",h+"px");el.style.setProperty("--book-color",book.color||palettes[index%palettes.length]);el.style.width=w+"px";
@@ -32,7 +32,7 @@ function makeBook(book,index){
  let startX=0,startY=0,moved=false,origin={x:pos.x,y:pos.y},raf=0,latest=null;
  el.addEventListener("pointerdown",e=>{if(pendingMove)return;e.preventDefault();moved=false;startX=e.clientX;startY=e.clientY;origin={x:parseFloat(el.style.left),y:parseFloat(el.style.top)};el.setPointerCapture(e.pointerId);el.classList.add("dragging")});
  el.addEventListener("pointermove",e=>{if(!el.hasPointerCapture(e.pointerId))return;const dx=e.clientX-startX,dy=e.clientY-startY;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;if(!moved)return;const rect=scene.getBoundingClientRect();latest={x:Math.max(3,Math.min(97,origin.x+dx/rect.width*100)),y:Math.max(20,Math.min(95,origin.y+dy/rect.height*100))};if(!raf)raf=requestAnimationFrame(()=>{el.style.left=latest.x+"%";el.style.top=latest.y+"%";raf=0})});
- el.addEventListener("pointerup",e=>{if(el.hasPointerCapture(e.pointerId))el.releasePointerCapture(e.pointerId);el.classList.remove("dragging");if(moved&&latest){const si=nearestShelf(latest.y),p={x:latest.x,y:shelfLevels[si],shelfIndex:si};el.style.left=p.x+"%";el.style.top=p.y+"%";showConfirm(p,book,el,{x:origin.x,y:origin.y})}else if(!moved)openBookDetails(book.id)});
+ el.addEventListener("pointerup",e=>{if(el.hasPointerCapture(e.pointerId))el.releasePointerCapture(e.pointerId);el.classList.remove("dragging");if(moved&&latest){const si=nearestShelf(latest.y),slot=Math.max(0,Math.min(7,Math.round((latest.x-9)/11.7))),p={x:9+slot*11.7,y:shelfLevels[si],shelfIndex:si,slot};el.style.left=p.x+"%";el.style.top=p.y+"%";showConfirm(p,book,el,{x:origin.x,y:origin.y})}else if(!moved)openBookDetails(book.id)});
  el.addEventListener("pointercancel",()=>{el.classList.remove("dragging");el.style.left=origin.x+"%";el.style.top=origin.y+"%"});return el;
 }
 function render(){row.innerHTML="";books.filter(b=>b.status===activeShelf).forEach((b,i)=>row.appendChild(makeBook(b,i)))}
@@ -44,10 +44,19 @@ async function openBookDetails(id){
  const actions=document.getElementById("detailActions");actions.innerHTML="";
  const addAction=(label,fn,kind="")=>{const btn=document.createElement("button");btn.type="button";btn.className="detail-action "+kind;btn.textContent=label;btn.addEventListener("click",fn);actions.appendChild(btn)};
  addAction("Изменить подборку",()=>showCollectionPicker(b));
+ addAction("Как разместить книгу",()=>showPlacementPicker(b));
  if(b.fileName)addAction("Открыть файл",async()=>{try{const file=await getFile(id);if(!file){notify("Файл не найден в этом браузере");return}const url=URL.createObjectURL(file),a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener";a.click();setTimeout(()=>URL.revokeObjectURL(url),60000)}catch{notify("Не удалось открыть файл")}}); 
  addAction("Убрать книгу",()=>confirmRemoveBook(id),"quiet");
  document.getElementById("collectionPicker").hidden=true;
  detailDialog.showModal();
+}
+function showPlacementPicker(book){
+ const actions=document.getElementById("detailActions");actions.innerHTML="";
+ const heading=document.createElement("p");heading.className="remove-question";heading.textContent="Выбери, как будет выглядеть книга на полке";actions.appendChild(heading);
+ [["spine","Корешком вперёд"],["stack","Лёжа стопкой"],["cover","Обложкой вперёд"]].forEach(([mode,label])=>{const btn=document.createElement("button");btn.type="button";btn.className="detail-action"+((book.displayMode||"spine")===mode?" selected":"");btn.textContent=label;btn.onclick=()=>{book.displayMode=mode;save();render();notify("Вид книги изменён");openBookDetails(book.id)};actions.appendChild(btn)});
+ const shelfTitle=document.createElement("p");shelfTitle.className="remove-question";shelfTitle.textContent="На какую полку поставить?";actions.appendChild(shelfTitle);
+ shelfLevels.forEach((level,i)=>{const btn=document.createElement("button");btn.type="button";btn.className="detail-action"+((book.position?.shelfIndex??0)===i?" selected":"");btn.textContent="Полка "+(i+1);btn.onclick=()=>{const p=defaultPosition(books.filter(x=>x.status===book.status&&x.id!==book.id).length);book.position={...p,shelfIndex:i,y:level};save();render();notify("Книга переставлена на полку "+(i+1));openBookDetails(book.id)};actions.appendChild(btn)});
+ const back=document.createElement("button");back.type="button";back.className="detail-action quiet";back.textContent="Назад";back.onclick=()=>openBookDetails(book.id);actions.appendChild(back);
 }
 function showCollectionPicker(book){
  const picker=document.getElementById("collectionPicker"),choices=document.getElementById("collectionChoices");choices.innerHTML="";
