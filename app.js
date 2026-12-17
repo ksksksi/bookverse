@@ -1,5 +1,5 @@
 const shelves={reading:{title:"Читаю",description:"Истории, в которых ты сейчас живёшь"},want:{title:"Хочу прочитать",description:"Истории, которые однажды станут твоими"},read:{title:"Прочитано",description:"Миры, к которым ты уже прикоснулась"},dropped:{title:"Заброшено",description:"Истории, к которым, возможно, вернёшься"}};
-const palettes=["#512333","#263b3b","#573b28","#332b49","#703b32","#26364a","#59402d","#43283c"];
+const palettes=["#4b1428","#25313d","#55212b","#30233f","#713044","#263d3c","#4a3027","#3d1830","#25283d","#603b32"];
 
 // Координаты опорных поверхностей полок на иллюстрации (в процентах высоты сцены).
 // Книги ставятся основанием на полку, а не в произвольные вертикальные ряды.
@@ -23,8 +23,11 @@ function makeBook(book,index){
  spine.type="button";spine.className="book";spine.dataset.id=book.id;
  const pos=book.position||defaultPosition(index);
  spine.style.left=pos.x+"%";spine.style.top=(pos.y??shelfLevels[pos.shelfIndex||0])+"%";
- spine.style.setProperty("--height",(94+(index*19+book.title.length*7)%46)+"px");
- spine.style.background="linear-gradient(90deg,rgba(255,255,255,.13),transparent 13%, "+palettes[index%palettes.length]+" 27%,#170d13 100%)";
+ spine.style.setProperty("--height",(book.height || (104+(index*17+book.title.length*5)%38))+"px");
+ spine.style.setProperty("--book-color",book.color || palettes[index%palettes.length]);
+ spine.style.setProperty("--book-width",(book.width || (25+(index*7)%10))+"px");
+ spine.style.background="linear-gradient(90deg,#090509 0%,rgba(255,255,255,.2) 7%,var(--book-color) 20%,var(--book-color) 78%,#10070d 100%)";
+ spine.style.width="var(--book-width)";
  spine.setAttribute("aria-label",book.title+(book.author?" — "+book.author:""));
  spine.innerHTML='<span class="book-title"></span><span class="book-author"></span>';
  spine.querySelector(".book-title").textContent=book.title;
@@ -86,7 +89,7 @@ form.addEventListener("submit",event=>{
  event.preventDefault();const title=document.getElementById("bookName").value.trim();if(!title)return;
  const status=document.getElementById("bookStatus").value;
  const sameShelf=books.filter(book=>book.status===status);
- books.push({id:String(Date.now())+Math.random(),title,author:document.getElementById("bookAuthor").value.trim(),status,position:defaultPosition(sameShelf.length)});
+ books.push({id:String(Date.now())+Math.random(),title,author:document.getElementById("bookAuthor").value.trim(),status,position:defaultPosition(sameShelf.length),color:palettes[books.length%palettes.length],height:104+(books.length*13)%42,width:25+(books.length*7)%10});
  activeShelf=status;save();render();form.reset();dialog.close();notify("Книга появилась на стеллаже");
 });
 document.getElementById("bookStatus").value=activeShelf;
