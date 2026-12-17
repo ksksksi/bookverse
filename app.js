@@ -2,14 +2,16 @@ const shelves={reading:"Читаю",want:"Хочу прочитать",read:"П�
 const shelfKeys=Object.keys(shelves);
 const palettes=["#4b1428","#25313d","#55212b","#30233f","#713044","#263d3c","#4a3027","#3d1830","#25283d","#603b32"];
 // Six shelf ledges; books are packed from the left edge, row by row.
-const shelfLevels=[27.8,36.4,45.0,53.6,62.2,70.8];
+// Coordinates are relative to the tall portrait stage (not the visible browser viewport).
+// Shelf baselines follow the actual horizontal boards in the background image.
+const shelfLevels=[24.5,33.5,42.5,51.5,60.5,69.5];
 const shelfSlots=[
- ...Array.from({length:9},(_,i)=>18.5+i*1.45),
- ...Array.from({length:21},(_,i)=>34.8+i*1.45),
- ...Array.from({length:9},(_,i)=>67.2+i*1.45)
+ ...Array.from({length:9},(_,i)=>29.5+i*1.65),
+ ...Array.from({length:17},(_,i)=>54+i*1.65),
+ ...Array.from({length:9},(_,i)=>81+i*1.65)
 ];
 const slotsPerShelf=shelfSlots.length;
-const baySlots=[Array.from({length:9},(_,i)=>i),Array.from({length:21},(_,i)=>i+9),Array.from({length:9},(_,i)=>i+30)];
+const baySlots=[Array.from({length:9},(_,i)=>i),Array.from({length:17},(_,i)=>i+9),Array.from({length:9},(_,i)=>i+26)];
 let activeShelf="reading";
 let selectedShelfIndex=0;
 let books=JSON.parse(localStorage.getItem("bookverse-books")||"[]");
