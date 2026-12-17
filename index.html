@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#10070d">
 <meta name="description" content="Bookverse — твоя библиотека миров">
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="styles.css?v=5">
+<link rel="stylesheet" href="styles.css?v=6">
 <title>Bookverse — твоя библиотека миров</title>
 </head>
 <body>
@@ -16,37 +16,19 @@
     <div class="brand"><div class="brand-mark">B</div><div><div class="brand-name">BOOKVERSE</div><div class="brand-subtitle">ТВОЯ БИБЛИОТЕКА МИРОВ</div></div></div>
     <button class="icon-button" id="searchButton" aria-label="Поиск">⌕</button>
   </header>
-  <section class="library-heading">
-    <div class="eyebrow">ТВОЯ ЛИЧНАЯ БИБЛИОТЕКА</div>
-    <h1 id="shelfTitle">Читаю</h1>
-    <p id="shelfDescription">Истории, в которых ты сейчас живёшь</p>
-    <div class="shelf-count"><span id="bookCount">0</span> КНИГ НА ПОЛКАХ</div>
-  </section>
   <section class="library-stage" id="shelfScene" aria-label="Интерактивный книжный стеллаж">
     <div class="bookcase">
-      <div class="bookcase-crown"></div>
-      <div class="bookcase-side left"></div><div class="bookcase-side right"></div>
       <div class="bookcase-back"></div>
-      <div class="bookcase-bay bay-left"><i></i><i></i><i></i><i></i></div>
-      <div class="bookcase-bay bay-center"><i></i><i></i><i></i><i></i></div>
-      <div class="bookcase-bay bay-right"><i></i><i></i><i></i><i></i></div>
-      <div class="bookcase-plinth"></div>
-      <div class="bookcase-ornament ornament-left">✥</div><div class="bookcase-ornament ornament-right">✥</div>
+      <div class="bookcase-arch arch-left"></div><div class="bookcase-arch arch-center"></div><div class="bookcase-arch arch-right"></div>
+      <div class="bookcase-column column-left"></div><div class="bookcase-column column-mid-left"></div><div class="bookcase-column column-mid-right"></div><div class="bookcase-column column-right"></div>
+      <div class="bookcase-shelf s1"></div><div class="bookcase-shelf s2"></div><div class="bookcase-shelf s3"></div><div class="bookcase-shelf s4"></div>
+      <div class="bookcase-crown"></div><div class="bookcase-plinth"></div>
+      <div class="bookcase-rose rose-one">✿</div><div class="bookcase-rose rose-two">✿</div>
     </div>
     <div class="books-row" id="booksRow"></div>
     <div class="empty-note" id="emptyNote"><span class="empty-ornament">✧</span><strong>Эта полка ждёт твоих историй</strong><small>Добавь первую книгу в свою библиотеку</small><button class="text-button" id="emptyAddButton">Добавить книгу</button></div>
-    <div class="swipe-hint"><span>←</span> ЛИСТАЙ МЕЖДУ ПОЛКАМИ <span>→</span></div>
+    <div class="scene-instruction">КОСНИСЬ СВОБОДНОГО МЕСТА НА ПОЛКЕ, ЧТОБЫ ДОБАВИТЬ КНИГУ · ЛИСТАЙ ДЛЯ СМЕНЫ РАЗДЕЛА</div>
   </section>
-  <div class="shelf-switcher" id="shelfSwitcher">
-    <button class="shelf-tab active" data-shelf="reading"><span class="tab-gem">✦</span><span>Читаю</span></button>
-    <button class="shelf-tab" data-shelf="want"><span class="tab-gem">✧</span><span>Хочу прочитать</span></button>
-    <button class="shelf-tab" data-shelf="read"><span class="tab-gem">❖</span><span>Прочитано</span></button>
-    <button class="shelf-tab" data-shelf="dropped"><span class="tab-gem">◇</span><span>Заброшено</span></button>
-  </div>
-  <footer class="bottom-nav">
-    <button class="bottom-item active"><span>⌂</span>Библиотека</button><button class="bottom-item" id="catalogButton"><span>▤</span>Каталог</button>
-    <button class="add-book-button" id="addBookButton" aria-label="Добавить книгу">+</button><button class="bottom-item" id="roomsButton"><span>♧</span>Комнаты</button><button class="bottom-item" id="profileButton"><span>◉</span>Профиль</button>
-  </footer>
 </main>
 <dialog class="book-dialog" id="bookDialog"><form id="bookForm">
 <div class="dialog-top"><span class="eyebrow">ТВОЯ КОЛЛЕКЦИЯ</span><button type="button" class="close-button" id="closeDialog">×</button></div>
