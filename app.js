@@ -3,17 +3,17 @@ const palettes=["#512333","#263b3b","#573b28","#332b49","#703b32","#26364a","#59
 
 // Координаты опорных поверхностей полок на иллюстрации (в процентах высоты сцены).
 // Книги ставятся основанием на полку, а не в произвольные вертикальные ряды.
-const shelfLevels=[50,61,72,82];
+const shelfLevels=[43,57,71,85];
 let activeShelf="reading";
 let books=JSON.parse(localStorage.getItem("bookverse-books")||"[]");
 const row=document.getElementById("booksRow"),empty=document.getElementById("emptyNote"),scene=document.getElementById("shelfScene"),dialog=document.getElementById("bookDialog"),form=document.getElementById("bookForm");
 
 function save(){localStorage.setItem("bookverse-books",JSON.stringify(books))}
 function defaultPosition(index){
- const perShelf=Math.max(1,Math.floor(82/11));
+ const perShelf=9;
  const shelfIndex=Math.floor(index/perShelf)%shelfLevels.length;
  const slot=index%perShelf;
- return {x:9+slot*11.5,y:shelfLevels[shelfIndex],shelfIndex};
+ return {x:8+slot*10.5,y:shelfLevels[shelfIndex],shelfIndex};
 }
 function nearestShelf(y){
  return shelfLevels.reduce((best,value,index)=>Math.abs(value-y)<Math.abs(shelfLevels[best]-y)?index:best,0);
@@ -65,10 +65,6 @@ function makeBook(book,index){
 }
 function render(){
  const current=books.filter(book=>book.status===activeShelf);
- document.getElementById("shelfTitle").textContent=shelves[activeShelf].title;
- document.getElementById("shelfDescription").textContent=shelves[activeShelf].description;
- document.getElementById("bookCount").textContent=current.length;
- document.querySelectorAll(".shelf-tab").forEach(tab=>tab.classList.toggle("active",tab.dataset.shelf===activeShelf));
  row.innerHTML="";
  current.forEach((book,index)=>row.appendChild(makeBook(book,index)));
  empty.hidden=true;
@@ -87,21 +83,22 @@ function notify(message){
 function openDialog(){dialog.showModal();document.getElementById("bookName").focus()}
 document.querySelectorAll(".shelf-tab").forEach(tab=>tab.addEventListener("click",()=>{activeShelf=tab.dataset.shelf;render()}));
 document.getElementById("addBookButton").addEventListener("click",openDialog);
-document.getElementById("emptyAddButton")?.addEventListener("click",openDialog);
+
 document.getElementById("closeDialog").addEventListener("click",()=>dialog.close());
 form.addEventListener("submit",event=>{
  event.preventDefault();const title=document.getElementById("bookName").value.trim();if(!title)return;
- books.push({id:String(Date.now())+Math.random(),title,author:document.getElementById("bookAuthor").value.trim(),status:document.getElementById("bookStatus").value});
- activeShelf=document.getElementById("bookStatus").value;save();render();form.reset();dialog.close();notify("Книга появилась на полке");
+ const status=document.getElementById("bookStatus").value;
+ const sameShelf=books.filter(book=>book.status===status);
+ books.push({id:String(Date.now())+Math.random(),title,author:document.getElementById("bookAuthor").value.trim(),status,position:defaultPosition(sameShelf.length)});
+ activeShelf=status;save();render();form.reset();dialog.close();notify("Книга появилась на стеллаже");
 });
 document.getElementById("searchButton").addEventListener("click",()=>{
  const q=prompt("Найти книгу в твоей библиотеке:");
  if(q){const found=books.find(b=>b.title.toLowerCase().includes(q.toLowerCase())||(b.author||"").toLowerCase().includes(q.toLowerCase()));
   if(found){activeShelf=found.status;render();notify("Нашла: "+found.title)}else notify("Такой книги пока нет в библиотеке")}
 });
-document.getElementById("catalogButton").addEventListener("click",()=>notify("Общий каталог появится в следующем обновлении"));
-document.getElementById("roomsButton").addEventListener("click",()=>notify("Дополнительные комнаты откроются после 15 книг"));
-document.getElementById("profileButton").addEventListener("click",()=>notify("Профиль добавим на следующем этапе"));
+document.getElementById("bookStatus").value=activeShelf;
+scene.addEventListener("click",e=>{if(e.target.closest(".book"))return;document.getElementById("bookStatus").value=activeShelf;openDialog()});
 let touchX=0;
 scene.addEventListener("touchstart",e=>{if(e.target.closest(".book"))return;touchX=e.changedTouches[0].screenX},{passive:true});
 scene.addEventListener("touchend",e=>{
