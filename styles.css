@@ -127,3 +127,10 @@ body{min-height:100svh;overflow:hidden}button{font:inherit}
 .book.dragging{transform:translate(-50%,-100%)!important}
 .book--cover{height:42px!important;width:30px!important;max-width:30px!important}
 .book--stack{height:13px!important;width:34px!important;max-width:34px!important}
+
+/* Small, fixed decorations placed within the lower shelf row */
+.decor-add{position:absolute;z-index:8;right:14px;bottom:calc(env(safe-area-inset-bottom) + 18px);padding:9px 14px;border:1px solid rgba(220,190,207,.72);border-radius:24px;background:rgba(22,8,16,.88);color:#f4dce9;font:12px 'Cormorant Garamond';box-shadow:0 3px 14px #000}
+.decoration{position:absolute;z-index:6;transform:translate(-50%,-100%);border:0;background:transparent;padding:0;font-size:23px;line-height:1;filter:drop-shadow(0 3px 3px #000);cursor:pointer}
+
+.decor-add{position:absolute;z-index:8;right:14px;bottom:calc(env(safe-area-inset-bottom) + 18px);padding:9px 14px;border:1px solid rgba(220,190,207,.72);border-radius:24px;background:rgba(22,8,16,.88);color:#f4dce9;font:12px 'Cormorant Garamond';box-shadow:0 3px 14px #000}
+.decoration{position:absolute;z-index:6;transform:translate(-50%,-100%);border:0;background:transparent;padding:0;font-size:23px;line-height:1;filter:drop-shadow(0 3px 3px #000);cursor:pointer}
